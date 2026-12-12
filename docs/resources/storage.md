@@ -25,72 +25,76 @@ resource "pve_storage" "example" {
 ### Required
 
 - `storage` (String) The storage identifier.
-- `type` (String) Storage type. One of: `btrfs`, `cephfs`, `cifs`, `dir`, `esxi`, `iscsi`, `iscsidirect`, `lvm`, `lvmthin`, `nfs`, `pbs`, `rbd`, `zfs`, `zfspool`.
+- `type` (String) Storage type. One of: `btrfs`, `cephfs`, `cifs`, `dir`, `esxi`, `iscsi`, `iscsidirect`, `lvm`, `lvmthin`, `nfs`, `nvmeof`, `pbs`, `rbd`, `zfs`, `zfspool`.
 
 ### Optional
 
-- `authsupported` (String) Authsupported.
-- `base` (String) Base volume. This volume is automatically activated.
-- `blocksize` (String) ZFS block size
-- `bwlimit` (String) Set I/O bandwidth limit for various operations (in KiB/s).
-- `comstar_hg` (String) host group for comstar views
-- `comstar_tg` (String) target group for comstar views
+- `base` (String) Volume ID of the base volume (automatically activated). Only valid when `type` is `lvm`.
+- `blocksize` (String) ZFS block size. Only valid when `type` is `zfs` or `zfspool`.
+- `bwlimit` (String) Set I/O bandwidth limit for various operations (in KiB/s). Only valid when `type` is `cephfs` or `cifs` or `dir` or `iscsi` or `iscsidirect` or `lvm` or `lvmthin` or `nfs` or `nvmeof` or `rbd` or `zfs` or `zfspool`.
+- `comstar_hg` (String) Host group for COMSTAR views. Only valid when `type` is `zfs`.
+- `comstar_tg` (String) Target group for COMSTAR views. Only valid when `type` is `zfs`.
 - `content` (Set of String) Allowed content types.
 
-NOTE: the value 'rootdir' is used for Containers, and value 'images' for VMs.
-- `content_dirs` (String) Overrides for default content type directories.
-- `create_base_path` (Boolean) Create the base directory if it doesn't exist. (default: yes)
-- `create_subdirs` (Boolean) Populate the directory with the default structure. (default: yes)
-- `data_pool` (String) Data Pool (for erasure coding only)
-- `datastore` (String) Proxmox Backup Server datastore name.
+NOTE: the value 'rootdir' is used for Containers, and value 'images' for VMs. A storage can instead be restricted to some of their volume types: 'vm-vol' for the disks of VMs, 'vm-state' for the saved states of VMs, and 'ct-vol' for the volumes of Containers.
+- `content_dirs` (String) Overrides for default content type directories. Only valid when `type` is `cephfs` or `cifs` or `dir` or `nfs`.
+- `create_base_path` (Boolean) Create the base directory if it doesn't exist. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`.
+- `create_subdirs` (Boolean) Populate the base directory with the default structure. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`.
+- `data_pool` (String) Data pool name for erasure-coded images. Only valid when `type` is `rbd`.
+- `datastore` (String) Proxmox Backup Server datastore name. Only valid when `type` is `pbs`.
 - `delete` (String) A list of settings you want to delete.
 - `disable` (Boolean) Flag to disable the storage.
-- `domain` (String) CIFS domain.
-- `encryption_key` (String) Encryption key. Use 'autogen' to generate one automatically without passphrase.
-- `export` (String) NFS export path.
-- `fingerprint` (String) Certificate SHA 256 fingerprint.
-- `format` (String) Default image format. One of: `raw`, `qcow2`, `subvol`, `vmdk`.
-- `fs_name` (String) The Ceph filesystem name.
-- `fuse` (Boolean) Mount CephFS through FUSE.
-- `is_mountpoint` (String) Assume the given path is an externally managed mountpoint and consider the storage offline if it is not mounted. Using a boolean (yes/no) value serves as a shortcut to using the target path in this field. (default: no)
-- `iscsiprovider` (String) iscsi provider
-- `keyring` (String) Client keyring contents (for external clusters).
-- `krbd` (Boolean) Always access rbd through krbd kernel module. (default: 0)
-- `lio_tpg` (String) target portal group for Linux LIO targets
-- `master_pubkey` (String) Base64-encoded, PEM-formatted public RSA key. Used to encrypt a copy of the encryption-key which will be added to each encrypted backup.
-- `max_protected_backups` (Number) Maximal number of protected backups per guest. Use '-1' for unlimited. (default: Unlimited for users with Datastore.Allocate privilege, 5 for other users)
-- `mkdir` (Boolean) Create the directory if it doesn't exist and populate it with default sub-dirs. NOTE: Deprecated, use the 'create-base-path' and 'create-subdirs' options instead. (default: yes)
-- `monhost` (String) IP addresses of monitors (for external clusters).
-- `mountpoint` (String) mount point
-- `namespace` (String) Namespace.
-- `nocow` (Boolean) Set the NOCOW flag on files. Disables data checksumming and causes data errors to be unrecoverable from while allowing direct I/O. Only use this if data does not need to be any more safe than on a single ext4 formatted disk with no underlying raid system. (default: 0)
+- `domain` (String) The name of the user domain (workgroup) to use. Only valid when `type` is `cifs`.
+- `encryption_key` (String) Encryption key. Use 'autogen' to generate one automatically without passphrase. Only valid when `type` is `pbs`.
+- `export` (String) Path exported by the NFS server (e.g., /srv/nfs). Only valid when `type` is `nfs`.
+- `fast_io_fail_tmo` (Number) Seconds before I/O through a reconnecting path fails. -1 disables this timeout; I/O can remain queued while paths reconnect. Only valid when `type` is `nvmeof`.
+- `fingerprint` (String) Certificate SHA 256 fingerprint. Only valid when `type` is `pbs`.
+- `format` (String) Default image format. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`. One of: `raw`, `qcow2`, `subvol`, `vmdk`.
+- `fs_name` (String) The name or identifier of the filesystem. Only valid when `type` is `cephfs`.
+- `fuse` (Boolean) Mount the filesystem through FUSE. Only valid when `type` is `cephfs`.
+- `is_mountpoint` (String) Assume the given path is an externally managed mountpoint and consider the storage offline if it is not mounted. Using a boolean (yes/no) value serves as a shortcut to using the target path in this field. Only valid when `type` is `btrfs` or `dir`.
+- `iscsiprovider` (String) The iSCSI target implementation used on the remote machine. Only valid when `type` is `zfs`.
+- `keyring` (String) Client keyring contents (for external clusters). Only valid when `type` is `cephfs` or `rbd`.
+- `krbd` (Boolean) Always access rbd through krbd kernel module. Only valid when `type` is `rbd`.
+- `lio_tpg` (String) Target portal group for Linux LIO targets. Only valid when `type` is `zfs`.
+- `managed_multipath` (Boolean) Manage multipath access to the storage's LUNs and include them in the cluster-wide path-health monitoring. Only valid when `type` is `iscsi`.
+- `master_pubkey` (String) Base64-encoded, PEM-formatted public RSA key. Used to encrypt a copy of the encryption-key which will be added to each encrypted backup. Only valid when `type` is `pbs`.
+- `max_protected_backups` (Number) Maximal number of protected backups per guest. Use '-1' for unlimited. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs` or `pbs`.
+- `mkdir` (Boolean) Create the directory if it doesn't exist and populate it with default sub-dirs. NOTE: Deprecated, use the 'create-base-path' and 'create-subdirs' options instead. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`.
+- `monhost` (String) IP addresses of monitors (for external clusters). Only valid when `type` is `cephfs` or `rbd`.
+- `mountpoint` (String) Path to the directory where the storage is mounted. Only valid when `type` is `zfspool`.
+- `namespace` (String) The namespace used for grouping, isolation, or partitioning purposes. Only valid when `type` is `pbs` or `rbd`.
+- `nocow` (Boolean) Set the NOCOW flag on files. Disables data checksumming and causes data errors to be unrecoverable from while allowing direct I/O. Only use this if data does not need to be any more safe than on a single ext4 formatted disk with no underlying raid system. Only valid when `type` is `btrfs`.
 - `nodes` (String) List of nodes for which the storage configuration applies.
-- `nowritecache` (Boolean) disable write caching on the target
-- `options` (String) NFS/CIFS mount options (see 'man nfs' or 'man mount.cifs')
-- `password` (String, Sensitive) Password for accessing the share/datastore.
-- `path` (String) File system path.
-- `pool` (String) Pool.
-- `port` (Number) Use this port to connect to the storage instead of the default one (for example, with PBS or ESXi). For NFS and CIFS, use the 'options' option to configure the port via the mount options.
-- `portal` (String) iSCSI portal (IP or DNS name with optional port).
-- `preallocation` (String) Preallocation mode for raw and qcow2 images. Using 'metadata' on raw images results in preallocation=off. (default: metadata) One of: `off`, `metadata`, `falloc`, `full`.
-- `prune_backups` (String) The retention options with shorter intervals are processed first with --keep-last being the very first one. Each option covers a specific period of time. We say that backups within this period are covered by this option. The next option does not take care of already covered backups and only considers older backups.
-- `saferemove` (Boolean) Zero-out data when removing LVs.
-- `saferemove_stepsize` (Number) Wipe step size in MiB. It will be capped to the maximum supported by the storage. (default: 32) One of: `1`, `2`, `4`, `8`, `16`, `32`.
-- `saferemove_throughput` (String) Wipe throughput (cstream -t parameter value).
-- `server` (String) Server IP or DNS name.
-- `share` (String) CIFS share.
-- `shared` (Boolean) Indicate that this is a single storage with the same contents on all nodes (or all listed in the 'nodes' option). It will not make the contents of a local storage automatically accessible to other nodes, it just marks an already shared storage as such!
-- `skip_cert_verification` (Boolean) Disable TLS certificate verification, only enable on fully trusted networks! (default: false)
-- `smbversion` (String) SMB protocol version. 'default' if not set, negotiates the highest SMB2+ version supported by both the client and server. (default: default) One of: `default`, `2.0`, `2.1`, `3`, `3.0`, `3.11`.
-- `snapshot_as_volume_chain` (Boolean) Enable support for creating storage-vendor agnostic snapshot through volume backing-chains. (default: 0)
-- `sparse` (Boolean) use sparse volumes
-- `subdir` (String) Subdir to mount.
-- `tagged_only` (Boolean) Only list logical volumes tagged with 'pve-vm-ID'.
-- `target` (String) iSCSI target.
-- `thinpool` (String) LVM thin pool LV name.
-- `username` (String) RBD Id.
-- `vgname` (String) Volume group name.
-- `zfs_base_path` (String) Base path where to look for the created ZFS block devices. Set automatically during creation if not specified. Usually '/dev/zvol'.
+- `nowritecache` (Boolean) Disable write caching on the iSCSI target. Only valid when `type` is `zfs`.
+- `on_volume_remove` (String) Optional actions when removing LVs. Only valid when `type` is `lvm`.
+- `options` (String) Comma-separated list of mount options. See 'man nfs', 'man mount.cifs', or 'man mount.ceph' for more information. Only valid when `type` is `cephfs` or `cifs` or `nfs`.
+- `password` (String, Sensitive) The password used for authentication. Only valid when `type` is `cifs` or `esxi` or `pbs`.
+- `path` (String) Path of the storage in the local file system, for example its base directory or mount point. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`.
+- `pool` (String) Name of the pool that stores images. Only valid when `type` is `rbd` or `zfs` or `zfspool`.
+- `port` (Number) Use this port to connect to the storage instead of the default one (for example, with PBS or ESXi). For NFS and CIFS, use the 'options' option to configure the port via the mount options. Only valid when `type` is `esxi` or `pbs`.
+- `portal` (String) iSCSI portal (IP or hostname, optionally with port). Only valid when `type` is `iscsi` or `iscsidirect` or `zfs`.
+- `portals` (String) TCP portals of the NVMe subsystem, as IPv4 or bracketed IPv6 addresses with an optional port (default 4420). Only valid when `type` is `nvmeof`.
+- `preallocation` (String) Preallocation mode for raw and qcow2 images. Using 'metadata' on raw images results in preallocation=off. Only valid when `type` is `btrfs` or `cifs` or `dir` or `nfs`. One of: `off`, `metadata`, `falloc`, `full`.
+- `prune_backups` (String) The retention options with shorter intervals are processed first with --keep-last being the very first one. Each option covers a specific period of time. We say that backups within this period are covered by this option. The next option does not take care of already covered backups and only considers older backups. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs` or `pbs`.
+- `saferemove` (Boolean) Zero-out data when removing LVs. Only valid when `type` is `lvm`.
+- `saferemove_stepsize` (Number) Wipe step size in MiB. It will be capped to the maximum supported by the storage. Only valid when `type` is `lvm`. One of: `1`, `2`, `4`, `8`, `16`, `32`.
+- `saferemove_throughput` (String) Wipe throughput in bytes per second (optional suffix: k, m, or g). Only valid when `type` is `lvm`.
+- `server` (String) IP address or hostname of the server. Only valid when `type` is `cifs` or `esxi` or `nfs` or `pbs`.
+- `share` (String) The name of the share to use. Only valid when `type` is `cifs`.
+- `shared` (Boolean) Indicate that this is a single storage with the same contents on all nodes (or all listed in the 'nodes' option). It will not make the contents of a local storage automatically accessible to other nodes, it just marks an already shared storage as such! Only valid when `type` is `btrfs` or `dir` or `esxi` or `lvm`.
+- `skip_cert_verification` (Boolean) Disable TLS certificate verification, only enable on fully trusted networks! Only valid when `type` is `esxi`.
+- `smbversion` (String) SMB protocol version. 'default' if not set, negotiates the highest SMB2+ version supported by both the client and server. Only valid when `type` is `cifs`. One of: `default`, `2.0`, `2.1`, `3`, `3.0`, `3.11`.
+- `snapshot_as_volume_chain` (Boolean) Enable support for creating storage-vendor agnostic snapshot through volume backing-chains. Only valid when `type` is `cifs` or `dir` or `lvm` or `nfs`.
+- `sparse` (Boolean) Use sparse (thin-provisioned) volumes. Only valid when `type` is `zfs` or `zfspool`.
+- `subdir` (String) Subdir to mount. Only valid when `type` is `cephfs` or `cifs`.
+- `subsysnqn` (String) The NQN of the NVMe subsystem. Only valid when `type` is `nvmeof`.
+- `tagged_only` (Boolean) Only list logical volumes tagged with 'pve-vm-ID'. Only valid when `type` is `lvm`.
+- `target` (String) iSCSI target name (an iSCSI Qualified Name - IQN). Only valid when `type` is `iscsi` or `iscsidirect` or `zfs`.
+- `thinpool` (String) Name of the LVM thin pool logical volume. Only valid when `type` is `lvmthin`.
+- `username` (String) The username for authentication. For RBD and CephFS, the Ceph client ID without the 'client.' prefix. Only valid when `type` is `cephfs` or `cifs` or `esxi` or `pbs` or `rbd`.
+- `vgname` (String) LVM volume group name. Only valid when `type` is `lvm` or `lvmthin`.
+- `zfs_base_path` (String) Base path where to look for the created ZFS block devices. Set automatically during creation if not specified. Usually '/dev/zvol'. Only valid when `type` is `zfs`.
 
 ### Read-Only
 

@@ -45,3 +45,4 @@ resource "terraform_data" "trigger" {
 ### Optional
 
 - `start` (Boolean) Whether the VM should get started after rolling back successfully. (Note: VMs will be automatically started if the snapshot includes RAM.) (default: 0)
+- `sync_time_on_resume` (Boolean) Override the 'sync-time-on-resume' setting from the VM's guest agent (QGA) config for this rollback only. Controls whether the guest's clock is synchronized after the RAM state is restored.

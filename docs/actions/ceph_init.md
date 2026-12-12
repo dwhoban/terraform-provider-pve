@@ -48,5 +48,5 @@ WARNING: cephx is a security feature protecting against man-in-the-middle attack
 - `network` (String) Use specific network for all ceph related traffic
 - `pg_bits` (Number) Placement group bits, used to specify the default number of placement groups.
 
-Depreacted. This setting was deprecated in recent Ceph versions. (default: 6)
+Deprecated. This setting has been ignored since Ceph Nautilus. (default: 6)
 - `size` (Number) Targeted number of replicas per object (default: 3)

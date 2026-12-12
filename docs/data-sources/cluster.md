@@ -38,6 +38,7 @@ data "pve_cluster" "example" {
 Read-Only:
 
 - `api_id` (String)
+- `cluster_id` (String) [cluster] Random identifier of the cluster. A standalone node reports its own identifier on its node entry.
 - `ip` (String) [node] IP of the resolved nodename.
 - `level` (String) [node] Proxmox VE Subscription level, indicates if eligible for enterprise support as well as access to the stable Proxmox VE Enterprise Repository.
 - `local` (Boolean) [node] Indicates if this is the responding node.
@@ -80,6 +81,7 @@ Read-Only:
 - `plugintype` (String) More specific type, if available.
 - `pool` (String) The pool name (for types 'pool', 'qemu' and 'lxc').
 - `protocol` (String) The protocol of a fabric (for type 'network', network-type 'fabric').
+- `rtime` (Number) Time the guest was registered in this cluster, for example by creation, a restore to a free VMID, or a migration from another cluster, in milliseconds since the UNIX epoch (for types 'qemu' and 'lxc').
 - `sdn` (String) The name of an SDN entity (for type 'sdn')
 - `shared` (Boolean) Determines whether the storage is shared
 - `status` (String) Resource type dependent status.
@@ -87,6 +89,7 @@ Read-Only:
 - `tags` (String) The guest's tags (for types 'qemu' and 'lxc')
 - `template` (Boolean) Determines if the guest is a template. (for types 'qemu' and 'lxc')
 - `type` (String) Resource type.
+- `uid` (String) Random identifier of the guest, kept across restores and migrations and independent of the VMID (for types 'qemu' and 'lxc').
 - `uptime` (Number) Uptime of node or virtual guest in seconds (for types 'node', 'qemu' and 'lxc').
 - `vmid` (Number) The numerical vmid (for types 'qemu' and 'lxc').
 - `zone_type` (String) The type of an SDN zone (for type 'sdn').

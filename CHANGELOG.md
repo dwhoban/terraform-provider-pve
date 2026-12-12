@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- API schema refreshed to the latest `apidoc.js` (449 → 481 path families). 13 new types:
+  - Resources `pve_multipath_overrides`, `pve_multipath_wwid`; data sources `pve_multipath`, `pve_san_status`, `pve_node_san`, `pve_storage_plugins`, `pve_storage_scan_nvmeof`; action `pve_nvmeof_controller_disconnect`.
+  - Data sources `pve_apt_history`, `pve_apt_installed_changelog`, `pve_apt_update_changelogs`, `pve_apt_transaction_changelogs`; action `pve_node_maintenance_set`.
+- `pve_vm` data source adds guest-agent `agent_cpustats`, `agent_disks`, `agent_diskstats`, `agent_load`.
+- New API parameters picked up across 20 existing types (e.g. `pve_storage` NVMe-oF/multipath options, `pve_sdn_zone` `route`/`dedicated_vrf`/`ct_zone`, `pve_node_network` `vrf`/`ip_forward`, `sync_time_on_resume` on VM start/resume/rollback, `skip_config_check` on migrations).
+- `pve_ha_resource_migrate` now exposes its inputs (`sid`, `node`, …); the parser previously dropped parameters declared under a top-level `oneOf`.
+- **Breaking:** `pve_storage.authsupported` removed — Proxmox VE dropped the parameter.
+- Out of scope: `/nodes/{node}/access-log*`, `/nodes/{node}/apt/termlog` (log streaming).
+
 ## 0.3.1
 
 - Fixes the lint failures that blocked the 0.3.0 release build; no behavior change from 0.3.0.

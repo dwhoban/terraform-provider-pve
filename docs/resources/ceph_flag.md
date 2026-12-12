@@ -14,7 +14,7 @@ One cluster-wide Ceph flag (e.g. noout, noup) set or cleared by name.
 
 ```terraform
 resource "pve_ceph_flag" "example" {
-  flag = "nobackfill"
+  flag = "noautoscale"
 }
 ```
 
@@ -23,7 +23,7 @@ resource "pve_ceph_flag" "example" {
 
 ### Required
 
-- `flag` (String) The ceph flag to update One of: `nobackfill`, `nodeep-scrub`, `nodown`, `noin`, `noout`, `norebalance`, `norecover`, `noscrub`, `notieragent`, `noup`, `pause`.
+- `flag` (String) The ceph flag to update One of: `noautoscale`, `nobackfill`, `nodeep-scrub`, `nodown`, `noin`, `noout`, `norebalance`, `norecover`, `noscrub`, `notieragent`, `noup`, `pause`.
 
 ### Optional
 

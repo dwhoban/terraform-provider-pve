@@ -30,7 +30,7 @@ resource "pve_sdn_subnet" "example" {
 ### Optional
 
 - `delete` (String) A list of settings you want to delete.
-- `dhcp_dns_server` (String) IP address for the DNS server
+- `dhcp_dns_server` (String) DNS server IP address. Must use the same address family as the subnet.
 - `dhcp_range` (List of String) A list of DHCP ranges for this subnet
 - `dnszoneprefix` (String) dns domain zone prefix  ex: 'adm' -> <hostname>.adm.mydomain.com
 - `gateway` (String) Subnet Gateway: Will be assign on vnet for layer3 zones

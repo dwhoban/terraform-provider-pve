@@ -39,3 +39,9 @@ resource "terraform_data" "trigger" {
 
 - `node` (String) Target node.
 - `sid` (String) HA resource ID. This consists of a resource type followed by a resource specific name, separated with colon (example: vm:100 / ct:100). For virtual machines and containers, you can simply use the VM or CT id as a shortcut (example: 100).
+
+### Optional
+
+- `resource_type` (String) The resource type. Automatically determined from the service ID. One of: `ct`, `vm`.
+- `skip_config_check` (Boolean) `ct`: For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped or ignored configuration options if the target is too old to parse them. `vm`: For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped configuration options if the target is too old to parse them. (default: 0)
+- `with_conntrack_state` (Boolean) Whether to migrate conntrack entries for running VMs. Only valid when `resource_type` is `vm`.

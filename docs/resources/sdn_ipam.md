@@ -33,8 +33,8 @@ resource "pve_sdn_ipam" "example" {
 - `fingerprint` (String) Certificate SHA 256 fingerprint.
 - `lock_token` (String) the token for unlocking the global SDN configuration
 - `section` (Number) <integer>
-- `token` (String, Sensitive) <string>
-- `url` (String) <string>
+- `token` (String, Sensitive)
+- `url` (String)
 
 ### Read-Only
 

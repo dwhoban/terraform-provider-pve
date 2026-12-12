@@ -469,24 +469,34 @@
             "alviy",
             "anx",
             "artfiles",
+            "arubabusiness",
             "arvan",
             "aurora",
             "autodns",
             "aws",
             "azion",
             "azure",
+            "baidu",
             "beget",
+            "bh",
+            "bhosted",
             "bookmyname",
             "bunny",
+            "calrissia",
+            "cdmon",
             "cf",
             "clouddns",
             "cloudns",
             "cn",
+            "comlaude",
             "conoha",
             "constellix",
             "cpanel",
+            "cpanel_uapi",
+            "creoline",
             "curanet",
             "cyon",
+            "czechia",
             "da",
             "ddnss",
             "desec",
@@ -495,6 +505,7 @@
             "dnsexit",
             "dnshome",
             "dnsimple",
+            "dnsmint",
             "dnsservices",
             "doapi",
             "domeneshop",
@@ -509,8 +520,11 @@
             "easydns",
             "edgecenter",
             "edgedns",
+            "efficientip",
+            "eurodns",
             "euserv",
             "exoscale",
+            "firestorm",
             "fornex",
             "freedns",
             "freemyip",
@@ -519,20 +533,27 @@
             "gcore",
             "gd",
             "geoscaling",
+            "glesys",
+            "gname",
             "googledomains",
             "he",
             "he_ddns",
-            "hetzner",
+            "hestiacp",
             "hetznercloud",
             "hexonet",
             "hostingde",
+            "hostinger",
+            "hostup",
             "huaweicloud",
+            "hw",
             "infoblox",
+            "infoblox_uddi",
             "infomaniak",
             "internetbs",
             "inwx",
             "ionos",
             "ionos_cloud",
+            "ipprojects",
             "ipv64",
             "ispconfig",
             "jd",
@@ -542,21 +563,25 @@
             "kinghost",
             "knot",
             "la",
+            "laodc",
             "leaseweb",
+            "level27",
             "lexicon",
             "limacity",
-            "linode",
             "linode_v4",
             "loopia",
             "lua",
             "maradns",
             "me",
+            "mgwm",
             "miab",
             "mijnhost",
             "misaka",
+            "muumuu",
             "myapi",
             "mydevil",
             "mydnsjp",
+            "myloc",
             "mythic_beasts",
             "namecheap",
             "namecom",
@@ -566,6 +591,7 @@
             "neodigit",
             "netcup",
             "netlify",
+            "nexdns",
             "nic",
             "njalla",
             "nm",
@@ -581,23 +607,32 @@
             "openprovider_rest",
             "openstack",
             "opnsense",
+            "opteamax",
+            "optidata",
+            "opusdns",
             "ovh",
             "pdns",
             "pleskxml",
             "pointhq",
             "porkbun",
+            "poweradmin",
+            "qc",
             "rackcorp",
             "rackspace",
             "rage4",
             "rcode0",
             "regru",
+            "rltx",
             "scaleway",
             "schlundtech",
             "selectel",
             "selfhost",
             "servercow",
             "simply",
+            "sitehost",
+            "sotoon",
             "spaceship",
+            "subreg",
             "technitium",
             "tele3",
             "tencent",
@@ -609,9 +644,12 @@
             "variomedia",
             "veesp",
             "vercel",
+            "virakcloud",
+            "volcengine",
             "vscale",
             "vultr",
             "websupport",
+            "wedos",
             "west_cn",
             "world4you",
             "yandex360",
@@ -753,7 +791,7 @@
           "name": "expire",
           "type": "int64",
           "optional": true,
-          "description": "API token expiration date (seconds since epoch). '0' means no expiration date.",
+          "description": "API token expiration date (seconds since epoch). '0' means no expiration date, or the maximum lifetime if the datacenter token policy sets 'default-to-max-lifetime'.",
           "default": "same as user"
         },
         {
@@ -898,6 +936,277 @@
           "type": "string",
           "optional": true,
           "description": "Package version."
+        }
+      ]
+    },
+    {
+      "name": "pve_apt_history",
+      "kind": "data_source",
+      "phase": 6,
+      "summary": "Past APT transactions of a node and their package changes, newest first.",
+      "idAttrs": [
+        "node"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/apt/history",
+          "params": [
+            "limit",
+            "node",
+            "package",
+            "since",
+            "until"
+          ],
+          "resultName": "transactions"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "limit",
+          "type": "int64",
+          "optional": true,
+          "description": "List at most this many transactions."
+        },
+        {
+          "name": "package",
+          "type": "string",
+          "optional": true,
+          "description": "Only list transactions that changed this package."
+        },
+        {
+          "name": "since",
+          "type": "int64",
+          "optional": true,
+          "description": "Only list transactions that started at or after this Unix epoch."
+        },
+        {
+          "name": "transactions",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "command_line",
+              "apiName": "command-line",
+              "type": "string",
+              "computed": true,
+              "description": "Command line of the APT invocation."
+            },
+            {
+              "name": "comment",
+              "type": "string",
+              "computed": true,
+              "description": "Comment set through the 'APT::History::Comment' option."
+            },
+            {
+              "name": "end_time",
+              "apiName": "end-time",
+              "type": "int64",
+              "computed": true,
+              "description": "End time as Unix epoch, missing if the transaction is still running or got interrupted."
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "computed": true,
+              "description": "Error reported for the transaction, usually by dpkg."
+            },
+            {
+              "name": "packages",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "action",
+                  "type": "string",
+                  "computed": true,
+                  "description": "What the transaction did to the package."
+                },
+                {
+                  "name": "arch",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Package architecture."
+                },
+                {
+                  "name": "automatic",
+                  "type": "bool",
+                  "computed": true,
+                  "description": "Whether APT marked the newly installed package as installed automatically."
+                },
+                {
+                  "name": "new_version",
+                  "apiName": "new-version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version installed by the transaction."
+                },
+                {
+                  "name": "old_version",
+                  "apiName": "old-version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version installed before the transaction."
+                },
+                {
+                  "name": "package",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Package name."
+                }
+              ],
+              "computed": true,
+              "description": "Changed packages, in the order APT logged them."
+            },
+            {
+              "name": "requested_by",
+              "apiName": "requested-by",
+              "type": "string",
+              "computed": true,
+              "description": "User who requested the transaction through sudo, pkexec or PackageKit."
+            },
+            {
+              "name": "requested_by_uid",
+              "apiName": "requested-by-uid",
+              "type": "int64",
+              "computed": true,
+              "description": "UID of the user who requested the transaction."
+            },
+            {
+              "name": "running",
+              "type": "bool",
+              "computed": true,
+              "description": "Whether a transaction without end time is still running, or else got interrupted. Only the newest transaction can still be running. Missing if that could not be checked."
+            },
+            {
+              "name": "start_index",
+              "apiName": "start-index",
+              "type": "int64",
+              "computed": true,
+              "description": "Number of earlier transactions with the same start time in the same log file. Together with the start time, this identifies the transaction."
+            },
+            {
+              "name": "start_time",
+              "apiName": "start-time",
+              "type": "int64",
+              "computed": true,
+              "description": "Start time as Unix epoch."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/apt/history."
+        },
+        {
+          "name": "until",
+          "type": "int64",
+          "optional": true,
+          "description": "Only list transactions that started at or before this Unix epoch."
+        }
+      ]
+    },
+    {
+      "name": "pve_apt_installed_changelog",
+      "kind": "data_source",
+      "phase": 6,
+      "summary": "Debian changelog shipped by an installed package, optionally limited to a version range.",
+      "idAttrs": [
+        "node"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/apt/installed-changelog",
+          "params": [
+            "name",
+            "node",
+            "since_version",
+            "to_version"
+          ],
+          "resultName": "entries"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name of the installed package."
+        },
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "entries",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "changes",
+              "type": "string",
+              "computed": true,
+              "description": "The changes as written in the changelog, usually as an indented list."
+            },
+            {
+              "name": "date",
+              "type": "string",
+              "computed": true,
+              "description": "Date of the entry as written in the changelog."
+            },
+            {
+              "name": "distributions",
+              "type": "string",
+              "computed": true,
+              "description": "Distributions the version was uploaded to, separated by spaces."
+            },
+            {
+              "name": "maintainer",
+              "type": "string",
+              "computed": true,
+              "description": "Name and email address of the author of the entry."
+            },
+            {
+              "name": "package",
+              "type": "string",
+              "computed": true,
+              "description": "Name of the source package."
+            },
+            {
+              "name": "urgency",
+              "type": "string",
+              "computed": true,
+              "description": "Urgency of the upload."
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "computed": true,
+              "description": "Version of the source package."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/apt/installed-changelog."
+        },
+        {
+          "name": "since_version",
+          "apiName": "since-version",
+          "type": "string",
+          "optional": true,
+          "description": "Only list the entries of versions later than this one."
+        },
+        {
+          "name": "to_version",
+          "apiName": "to-version",
+          "type": "string",
+          "optional": true,
+          "description": "Only list the entries of versions up to including this one, or only the newest entry if the changelog does not list this version."
         }
       ]
     },
@@ -1131,6 +1440,174 @@
       ]
     },
     {
+      "name": "pve_apt_transaction_changelogs",
+      "kind": "data_source",
+      "phase": 6,
+      "summary": "Changelog entries of the package changes of one past APT transaction.",
+      "idAttrs": [
+        "node"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/apt/transaction-changelogs",
+          "params": [
+            "node",
+            "start_index",
+            "start_time"
+          ],
+          "resultName": "entries"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "start_time",
+          "apiName": "start-time",
+          "type": "int64",
+          "required": true,
+          "description": "Start time of the transaction, as listed in the APT history."
+        },
+        {
+          "name": "entries",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "entries",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "changes",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The changes as written in the changelog, usually as an indented list."
+                },
+                {
+                  "name": "date",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Date of the entry as written in the changelog."
+                },
+                {
+                  "name": "distributions",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Distributions the version was uploaded to, separated by spaces."
+                },
+                {
+                  "name": "maintainer",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Name and email address of the author of the entry."
+                },
+                {
+                  "name": "package",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Name of the source package."
+                },
+                {
+                  "name": "urgency",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Urgency of the upload."
+                },
+                {
+                  "name": "version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version of the source package."
+                }
+              ],
+              "computed": true,
+              "description": "The entries of the versions that upgrades and downgrades changed between, for other changes only the newest one up to the new version, usually newest first."
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "computed": true,
+              "description": "Why the changelog could not be read."
+            },
+            {
+              "name": "packages",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "action",
+                  "type": "string",
+                  "computed": true,
+                  "description": "What the transaction did to the package."
+                },
+                {
+                  "name": "arch",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Package architecture."
+                },
+                {
+                  "name": "automatic",
+                  "type": "bool",
+                  "computed": true,
+                  "description": "Whether APT marked the newly installed package as installed automatically."
+                },
+                {
+                  "name": "new_version",
+                  "apiName": "new-version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version installed by the transaction."
+                },
+                {
+                  "name": "old_version",
+                  "apiName": "old-version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version installed before the transaction."
+                },
+                {
+                  "name": "package",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Package name."
+                }
+              ],
+              "computed": true,
+              "description": "The changes to binary packages of the source package that show these entries."
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "computed": true,
+              "description": "Name of the source package as its changelog lists it, or as APT names it for a changelog that could not be downloaded. Missing if no changelog is installed for the packages, or the source package is not known."
+            },
+            {
+              "name": "unlisted_version",
+              "apiName": "unlisted-version",
+              "type": "bool",
+              "computed": true,
+              "description": "The changelog does not list the version the entries go up to, as for signed kernels, so the entries are only its newest one, which can belong to a later version."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/apt/transaction-changelogs."
+        },
+        {
+          "name": "start_index",
+          "apiName": "start-index",
+          "type": "int64",
+          "optional": true,
+          "description": "Start index of the transaction, as listed in the APT history.",
+          "default": 0
+        }
+      ]
+    },
+    {
       "name": "pve_apt_update",
       "kind": "action",
       "phase": 6,
@@ -1170,6 +1647,157 @@
           "optional": true,
           "description": "Only produces output suitable for logging, omitting progress indicators.",
           "default": 0
+        }
+      ]
+    },
+    {
+      "name": "pve_apt_update_changelogs",
+      "kind": "data_source",
+      "phase": 6,
+      "summary": "Changelog entries of pending updates on a node, grouped by source package.",
+      "idAttrs": [
+        "node"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/apt/update-changelogs",
+          "params": [
+            "node"
+          ],
+          "resultName": "entries"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "entries",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "entries",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "changes",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The changes as written in the changelog, usually as an indented list."
+                },
+                {
+                  "name": "date",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Date of the entry as written in the changelog."
+                },
+                {
+                  "name": "distributions",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Distributions the version was uploaded to, separated by spaces."
+                },
+                {
+                  "name": "maintainer",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Name and email address of the author of the entry."
+                },
+                {
+                  "name": "package",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Name of the source package."
+                },
+                {
+                  "name": "urgency",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Urgency of the upload."
+                },
+                {
+                  "name": "version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version of the source package."
+                }
+              ],
+              "computed": true,
+              "description": "The entries of the versions that upgrades and downgrades changed between, for other changes only the newest one up to the new version, usually newest first."
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "computed": true,
+              "description": "Why the changelog could not be read."
+            },
+            {
+              "name": "packages",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "action",
+                  "type": "string",
+                  "computed": true,
+                  "description": "What the transaction did to the package."
+                },
+                {
+                  "name": "arch",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Package architecture."
+                },
+                {
+                  "name": "automatic",
+                  "type": "bool",
+                  "computed": true,
+                  "description": "Whether APT marked the newly installed package as installed automatically."
+                },
+                {
+                  "name": "new_version",
+                  "apiName": "new-version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version installed by the transaction."
+                },
+                {
+                  "name": "old_version",
+                  "apiName": "old-version",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Version installed before the transaction."
+                },
+                {
+                  "name": "package",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Package name."
+                }
+              ],
+              "computed": true,
+              "description": "The changes to binary packages of the source package that show these entries."
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "computed": true,
+              "description": "Name of the source package as its changelog lists it, or as APT names it for a changelog that could not be downloaded. Missing if no changelog is installed for the packages, or the source package is not known."
+            },
+            {
+              "name": "unlisted_version",
+              "apiName": "unlisted-version",
+              "type": "bool",
+              "computed": true,
+              "description": "The changelog does not list the version the entries go up to, as for signed kernels, so the entries are only its newest one, which can belong to a later version."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/apt/update-changelogs."
         }
       ]
     },
@@ -1739,19 +2367,20 @@
           "apiName": "notes-template",
           "type": "string",
           "optional": true,
-          "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
+          "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, {{uid}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
         },
         {
           "name": "notification_mode",
           "apiName": "notification-mode",
           "type": "string",
           "optional": true,
-          "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not.",
+          "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not. If set to 'none', no notification will be sent.",
           "default": "auto",
           "enum": [
             "auto",
             "legacy-sendmail",
-            "notification-system"
+            "notification-system",
+            "none"
           ]
         },
         {
@@ -2043,14 +2672,14 @@
               "apiName": "notes-template",
               "type": "string",
               "computed": true,
-              "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
+              "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, {{uid}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
             },
             {
               "name": "notification_mode",
               "apiName": "notification-mode",
               "type": "string",
               "computed": true,
-              "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not."
+              "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not. If set to 'none', no notification will be sent."
             },
             {
               "name": "pbs_change_detection_mode",
@@ -2116,14 +2745,14 @@
                   "apiName": "keep-daily",
                   "type": "int64",
                   "computed": true,
-                  "description": "Keep backups for the last <N> different days. If there is morethan one backup for a single day, only the latest one is kept."
+                  "description": "Keep backups for the last <N> different days. If there is more than one backup for a single day, only the latest one is kept."
                 },
                 {
                   "name": "keep_hourly",
                   "apiName": "keep-hourly",
                   "type": "int64",
                   "computed": true,
-                  "description": "Keep backups for the last <N> different hours. If there is morethan one backup for a single hour, only the latest one is kept."
+                  "description": "Keep backups for the last <N> different hours. If there is more than one backup for a single hour, only the latest one is kept."
                 },
                 {
                   "name": "keep_last",
@@ -2137,21 +2766,21 @@
                   "apiName": "keep-monthly",
                   "type": "int64",
                   "computed": true,
-                  "description": "Keep backups for the last <N> different months. If there is morethan one backup for a single month, only the latest one is kept."
+                  "description": "Keep backups for the last <N> different months. If there is more than one backup for a single month, only the latest one is kept."
                 },
                 {
                   "name": "keep_weekly",
                   "apiName": "keep-weekly",
                   "type": "int64",
                   "computed": true,
-                  "description": "Keep backups for the last <N> different weeks. If there is morethan one backup for a single week, only the latest one is kept."
+                  "description": "Keep backups for the last <N> different weeks. If there is more than one backup for a single week, only the latest one is kept."
                 },
                 {
                   "name": "keep_yearly",
                   "apiName": "keep-yearly",
                   "type": "int64",
                   "computed": true,
-                  "description": "Keep backups for the last <N> different years. If there is morethan one backup for a single year, only the latest one is kept."
+                  "description": "Keep backups for the last <N> different years. If there is more than one backup for a single year, only the latest one is kept."
                 }
               ],
               "computed": true,
@@ -2475,19 +3104,20 @@
           "apiName": "notes-template",
           "type": "string",
           "optional": true,
-          "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
+          "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, {{uid}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
         },
         {
           "name": "notification_mode",
           "apiName": "notification-mode",
           "type": "string",
           "optional": true,
-          "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not.",
+          "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not. If set to 'none', no notification will be sent.",
           "default": "auto",
           "enum": [
             "auto",
             "legacy-sendmail",
-            "notification-system"
+            "notification-system",
+            "none"
           ]
         },
         {
@@ -2921,6 +3551,7 @@
           "required": true,
           "description": "The ceph flag to update",
           "enum": [
+            "noautoscale",
             "nobackfill",
             "nodeep-scrub",
             "nodown",
@@ -2955,6 +3586,7 @@
         "method": "PUT",
         "path": "/cluster/ceph/flags",
         "params": [
+          "noautoscale",
           "nobackfill",
           "nodeep_scrub",
           "nodown",
@@ -2978,6 +3610,7 @@
         "method": "PUT",
         "path": "/cluster/ceph/flags",
         "params": [
+          "noautoscale",
           "nobackfill",
           "nodeep_scrub",
           "nodown",
@@ -2998,6 +3631,12 @@
           "type": "string",
           "required": true,
           "default": "cluster"
+        },
+        {
+          "name": "noautoscale",
+          "type": "bool",
+          "optional": true,
+          "description": "The PG autoscaler does not change the number of PGs of any pool."
         },
         {
           "name": "nobackfill",
@@ -3325,7 +3964,7 @@
           "name": "pg_bits",
           "type": "int64",
           "optional": true,
-          "description": "Placement group bits, used to specify the default number of placement groups.\n\nDepreacted. This setting was deprecated in recent Ceph versions.",
+          "description": "Placement group bits, used to specify the default number of placement groups.\n\nDeprecated. This setting has been ignored since Ceph Nautilus.",
           "default": 6
         },
         {
@@ -4566,7 +5205,7 @@
               "apiName": "is-default",
               "type": "bool",
               "computed": true,
-              "description": "Whether this is the release recommended for new installations."
+              "description": "Whether this release gets installed on this node if none is chosen, that is, the newest release running on other cluster nodes, or else the default for new installations."
             },
             {
               "name": "release",
@@ -4670,7 +5309,7 @@
           "name": "force",
           "type": "bool",
           "optional": true,
-          "description": "Proceed past a HEALTH_WARN with non-benign checks like PG_DEGRADED, SLOW_OPS, or MON_DOWN. A blocking HEALTH_ERR is fatal regardless of this flag. Checks that ceph reports as muted, and checks known to be harmless for a rolling restart, never block and are named in the task log. The cluster-wide OSD map flags are only ever evaluated for an OSD restart, since they govern nothing a mon, mgr or mds restart touches. The operator is responsible for confirming the cluster is stable enough to absorb a rolling restart.",
+          "description": "Proceed past a HEALTH_WARN with non-benign checks like PG_DEGRADED, SLOW_OPS, or MON_DOWN. A blocking HEALTH_ERR is fatal regardless of this flag. Checks that ceph reports as muted, and checks known to be harmless for a rolling restart, never block and are named in the task log. The cluster-wide OSD map flags are only ever evaluated for an OSD restart, since they govern nothing a mon, mgr or mds restart touches. Likewise, a missing active manager (MGR_DOWN) only blocks an OSD restart, as only the OSD safety check needs a manager. The operator is responsible for confirming the cluster is stable enough to absorb a rolling restart.",
           "default": 0
         },
         {
@@ -5251,6 +5890,13 @@
           "type": "list",
           "elemAttrs": [
             {
+              "name": "cluster_id",
+              "apiName": "cluster-id",
+              "type": "string",
+              "computed": true,
+              "description": "[cluster] Random identifier of the cluster. A standalone node reports its own identifier on its node entry."
+            },
+            {
               "name": "api_id",
               "apiName": "id",
               "type": "string",
@@ -5478,6 +6124,12 @@
               "description": "The protocol of a fabric (for type 'network', network-type 'fabric')."
             },
             {
+              "name": "rtime",
+              "type": "int64",
+              "computed": true,
+              "description": "Time the guest was registered in this cluster, for example by creation, a restore to a free VMID, or a migration from another cluster, in milliseconds since the UNIX epoch (for types 'qemu' and 'lxc')."
+            },
+            {
               "name": "sdn",
               "type": "string",
               "computed": true,
@@ -5518,6 +6170,12 @@
               "type": "string",
               "computed": true,
               "description": "Resource type."
+            },
+            {
+              "name": "uid",
+              "type": "string",
+              "computed": true,
+              "description": "Random identifier of the guest, kept across restores and migrations and independent of the VMID (for types 'qemu' and 'lxc')."
             },
             {
               "name": "uptime",
@@ -5857,6 +6515,13 @@
               "description": "The cluster node name."
             },
             {
+              "name": "pve_version",
+              "apiName": "pve-version",
+              "type": "string",
+              "computed": true,
+              "description": "The highest Proxmox VE manager version of all cluster nodes."
+            },
+            {
               "name": "totem",
               "type": "object",
               "computed": true
@@ -5981,6 +6646,7 @@
           "registered_tags",
           "replication",
           "tag_style",
+          "token_policy",
           "u2f",
           "user_tag_access",
           "webauthn"
@@ -6018,6 +6684,7 @@
           "registered_tags",
           "replication",
           "tag_style",
+          "token_policy",
           "u2f",
           "user_tag_access",
           "webauthn"
@@ -6051,6 +6718,7 @@
           "registered_tags",
           "replication",
           "tag_style",
+          "token_policy",
           "u2f",
           "user_tag_access",
           "webauthn"
@@ -6078,7 +6746,7 @@
           "apiName": "consent-text",
           "type": "string",
           "optional": true,
-          "description": "Consent text that is displayed before logging in."
+          "description": "Consent text that is displayed before logging in. Needs to be base64 encoded."
         },
         {
           "name": "console",
@@ -6271,6 +6939,13 @@
           "type": "string",
           "optional": true,
           "description": "Tag style options."
+        },
+        {
+          "name": "token_policy",
+          "apiName": "token-policy",
+          "type": "string",
+          "optional": true,
+          "description": "Cluster-wide policy for creating and updating API tokens, for example to enforce an expiration date or privilege separation."
         },
         {
           "name": "u2f",
@@ -6534,6 +7209,12 @@
               "description": "Amount of RAM for the container in MB."
             },
             {
+              "name": "meta",
+              "type": "string",
+              "computed": true,
+              "description": "Read-only meta-information about this container, for example its creation time."
+            },
+            {
               "name": "mp_n_",
               "apiName": "mp[n]",
               "type": "string",
@@ -6544,7 +7225,7 @@
               "name": "nameserver",
               "type": "string",
               "computed": true,
-              "description": "Sets DNS server IP address for a container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver."
+              "description": "Comma-separated list of IP addresses. Sets the addresses of the DNS servers of the container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver."
             },
             {
               "name": "net_n_",
@@ -6772,6 +7453,12 @@
               "description": "Determines if the guest is a template."
             },
             {
+              "name": "uid",
+              "type": "string",
+              "computed": true,
+              "description": "Random identifier of the guest, kept across restores and migrations and independent of the VMID."
+            },
+            {
               "name": "uptime",
               "type": "int64",
               "computed": true,
@@ -6807,6 +7494,13 @@
               "apiName": "hasFeature",
               "type": "bool",
               "computed": true
+            },
+            {
+              "name": "nodes",
+              "type": "list",
+              "elemType": "string",
+              "computed": true,
+              "description": "Nodes that pass the guest identity check for a clone. The storages of the container are not checked. Not set for 'snapshot'."
             }
           ],
           "computed": true
@@ -6951,6 +7645,7 @@
         "method": "POST",
         "path": "/nodes/{node}/lxc",
         "params": [
+          "allow_identity_mismatch",
           "arch",
           "bwlimit",
           "cmode",
@@ -7101,6 +7796,14 @@
           "required": true,
           "forceNew": true,
           "description": "Guest id; use provider::pve::nextid() to allocate a free one."
+        },
+        {
+          "name": "allow_identity_mismatch",
+          "apiName": "allow-identity-mismatch",
+          "type": "bool",
+          "optional": true,
+          "description": "Allow overwriting an existing guest with a backup of another guest, as detected by a different 'uid' in 'meta'. The guest then keeps its own uid. Not needed to restore a backup again over a guest that an unfinished restore of that backup left behind. A restore from standard input over a container that has a uid always needs this option, as the backup cannot be checked beforehand.",
+          "default": 0
         },
         {
           "name": "arch",
@@ -7347,6 +8050,12 @@
           "default": 512
         },
         {
+          "name": "meta",
+          "type": "string",
+          "computed": true,
+          "description": "Read-only meta-information about this container, for example its creation time."
+        },
+        {
           "name": "mount_point",
           "type": "list",
           "block": {
@@ -7434,7 +8143,7 @@
           "name": "nameserver",
           "type": "string",
           "optional": true,
-          "description": "Sets DNS server IP address for a container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver."
+          "description": "Comma-separated list of IP addresses. Sets the addresses of the DNS servers of the container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver."
         },
         {
           "name": "network",
@@ -7732,7 +8441,7 @@
           "name": "unique",
           "type": "bool",
           "optional": true,
-          "description": "Assign a unique random ethernet address."
+          "description": "Assign a unique random ethernet address and do not adopt the guest uid of the backup."
         },
         {
           "name": "unprivileged",
@@ -7760,6 +8469,7 @@
           "node",
           "online",
           "restart",
+          "skip_config_check",
           "target",
           "target_storage",
           "timeout",
@@ -7808,6 +8518,14 @@
           "type": "bool",
           "optional": true,
           "description": "Use restart migration"
+        },
+        {
+          "name": "skip_config_check",
+          "apiName": "skip-config-check",
+          "type": "bool",
+          "optional": true,
+          "description": "For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped or ignored configuration options if the target is too old to parse them.",
+          "default": 0
         },
         {
           "name": "target_storage",
@@ -9010,6 +9728,7 @@
         "method": "POST",
         "path": "/nodes/{node}/lxc/{vmid}/remote_migrate",
         "params": [
+          "allow_new_uid",
           "bwlimit",
           "delete",
           "node",
@@ -9061,6 +9780,14 @@
           "required": true,
           "forceNew": true,
           "description": "The (unique) ID of the VM."
+        },
+        {
+          "name": "allow_new_uid",
+          "apiName": "allow-new-uid",
+          "type": "bool",
+          "optional": true,
+          "description": "Allow the migration if another guest in the target cluster already has the uid of this guest. The migrated guest then gets a new uid.",
+          "default": 0
         },
         {
           "name": "bwlimit",
@@ -10001,9 +10728,12 @@
             "Cascadelake-Server-v2",
             "Cascadelake-Server-v4",
             "Cascadelake-Server-v5",
+            "Cascadelake-Server-v6",
+            "Cascadelake-Server-v7",
             "ClearwaterForest",
             "ClearwaterForest-v2",
             "ClearwaterForest-v3",
+            "ClearwaterForest-v4",
             "Conroe",
             "Cooperlake",
             "Cooperlake-v2",
@@ -10018,19 +10748,23 @@
             "cortex-a76",
             "cortex-a78ae",
             "DiamondRapids",
+            "DiamondRapids-v2",
             "EPYC",
             "EPYC-Genoa",
             "EPYC-Genoa-v2",
+            "EPYC-Genoa-v3",
             "EPYC-IBPB",
             "EPYC-Milan",
             "EPYC-Milan-v2",
             "EPYC-Milan-v3",
+            "EPYC-Milan-v4",
             "EPYC-Rome",
             "EPYC-Rome-v2",
             "EPYC-Rome-v3",
             "EPYC-Rome-v4",
             "EPYC-Rome-v5",
             "EPYC-Turin",
+            "EPYC-Turin-v2",
             "EPYC-v3",
             "EPYC-v4",
             "EPYC-v5",
@@ -10039,6 +10773,8 @@
             "GraniteRapids-v3",
             "GraniteRapids-v4",
             "GraniteRapids-v5",
+            "GraniteRapids-v6",
+            "GraniteRapids-v7",
             "Haswell",
             "Haswell-IBRS",
             "Haswell-noTSX",
@@ -10053,6 +10789,8 @@
             "Icelake-Server-v5",
             "Icelake-Server-v6",
             "Icelake-Server-v7",
+            "Icelake-Server-v8",
+            "Icelake-Server-v9",
             "IvyBridge",
             "IvyBridge-IBRS",
             "KnightsMill",
@@ -10084,11 +10822,14 @@
             "SapphireRapids-v4",
             "SapphireRapids-v5",
             "SapphireRapids-v6",
+            "SapphireRapids-v7",
+            "SapphireRapids-v8",
             "SierraForest",
             "SierraForest-v2",
             "SierraForest-v3",
             "SierraForest-v4",
             "SierraForest-v5",
+            "SierraForest-v6",
             "Skylake-Client",
             "Skylake-Client-IBRS",
             "Skylake-Client-noTSX-IBRS",
@@ -10098,6 +10839,7 @@
             "Skylake-Server-noTSX-IBRS",
             "Skylake-Server-v4",
             "Skylake-Server-v5",
+            "Skylake-Server-v6",
             "Westmere",
             "Westmere-IBRS"
           ]
@@ -11709,7 +12451,7 @@
           "name": "nftables",
           "type": "bool",
           "optional": true,
-          "description": "Enable nftables based firewall (tech preview)",
+          "description": "Enable nftables based firewall.",
           "default": 0
         },
         {
@@ -12810,7 +13552,10 @@
         "path": "/cluster/ha/resources/{sid}/migrate",
         "params": [
           "node",
-          "sid"
+          "resource_type",
+          "sid",
+          "skip_config_check",
+          "with_conntrack_state"
         ],
         "waitTask": true
       },
@@ -12828,6 +13573,32 @@
           "required": true,
           "forceNew": true,
           "description": "HA resource ID. This consists of a resource type followed by a resource specific name, separated with colon (example: vm:100 / ct:100). For virtual machines and containers, you can simply use the VM or CT id as a shortcut (example: 100)."
+        },
+        {
+          "name": "resource_type",
+          "apiName": "resource-type",
+          "type": "string",
+          "optional": true,
+          "description": "The resource type. Automatically determined from the service ID.",
+          "enum": [
+            "ct",
+            "vm"
+          ]
+        },
+        {
+          "name": "skip_config_check",
+          "apiName": "skip-config-check",
+          "type": "bool",
+          "optional": true,
+          "description": "`ct`: For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped or ignored configuration options if the target is too old to parse them. `vm`: For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped configuration options if the target is too old to parse them.",
+          "default": 0
+        },
+        {
+          "name": "with_conntrack_state",
+          "apiName": "with-conntrack-state",
+          "type": "bool",
+          "optional": true,
+          "description": "Whether to migrate conntrack entries for running VMs. Only valid when `resource_type` is `vm`."
         }
       ]
     },
@@ -13054,6 +13825,20 @@
               "type": "string",
               "computed": true,
               "description": "Status entry ID (quorum, master, lrm:<node>, service:<sid>)."
+            },
+            {
+              "name": "maintenance_request_queued",
+              "apiName": "maintenance-request-queued",
+              "type": "bool",
+              "computed": true,
+              "description": "For type 'lrm'. Whether a request to enable or disable maintenance mode for the node is queued and not yet processed by the CRM."
+            },
+            {
+              "name": "maintenance_requested",
+              "apiName": "maintenance-requested",
+              "type": "bool",
+              "computed": true,
+              "description": "For type 'lrm'. Whether maintenance mode was manually requested for the node."
             },
             {
               "name": "max_relocate",
@@ -13740,6 +14525,206 @@
       ]
     },
     {
+      "name": "pve_multipath",
+      "kind": "data_source",
+      "phase": 5,
+      "summary": "Cluster multipath configuration: index and explicit WWID entries.",
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/cluster/multipath",
+          "resultName": "index"
+        },
+        {
+          "method": "GET",
+          "path": "/cluster/multipath/wwid",
+          "resultName": "wwids"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /cluster/multipath."
+        },
+        {
+          "name": "wwids",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "alias",
+              "type": "string",
+              "computed": true,
+              "description": "The name of the multipath map."
+            },
+            {
+              "name": "no_path_retry",
+              "apiName": "no-path-retry",
+              "type": "string",
+              "computed": true,
+              "description": "The action or number of retries when all paths are down."
+            },
+            {
+              "name": "nodes",
+              "type": "string",
+              "computed": true,
+              "description": "The nodes that should assemble the map, or all nodes when unset."
+            },
+            {
+              "name": "paths_expected",
+              "apiName": "paths-expected",
+              "type": "int64",
+              "computed": true,
+              "description": "The number of paths each node should have to the LUN. A node with fewer paths reports the LUN as degraded."
+            },
+            {
+              "name": "wwid",
+              "type": "string",
+              "computed": true,
+              "description": "The LUN WWID."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /cluster/multipath/wwid."
+        }
+      ]
+    },
+    {
+      "name": "pve_multipath_overrides",
+      "kind": "resource",
+      "phase": 5,
+      "summary": "Verbatim cluster-wide multipath.conf sections (devices, overrides, defaults, …).",
+      "behavior": "singleton",
+      "create": {
+        "method": "PUT",
+        "path": "/cluster/multipath/overrides",
+        "params": [
+          "overrides"
+        ],
+        "waitTask": true
+      },
+      "read": {
+        "method": "GET",
+        "path": "/cluster/multipath/overrides"
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/cluster/multipath/overrides",
+        "params": [
+          "overrides"
+        ],
+        "waitTask": true
+      },
+      "attributes": [
+        {
+          "name": "overrides",
+          "type": "string",
+          "optional": true,
+          "description": "Verbatim override sections. Omit to clear them."
+        }
+      ]
+    },
+    {
+      "name": "pve_multipath_wwid",
+      "kind": "resource",
+      "phase": 5,
+      "summary": "Explicit multipath entry for a LUN (alias, node restriction, per-LUN settings).",
+      "idAttrs": [
+        "wwid"
+      ],
+      "create": {
+        "method": "POST",
+        "path": "/cluster/multipath/wwid",
+        "params": [
+          "alias",
+          "no_path_retry",
+          "nodes",
+          "paths_expected",
+          "wwid"
+        ],
+        "waitTask": true
+      },
+      "read": {
+        "method": "GET",
+        "path": "/cluster/multipath/wwid/{wwid}",
+        "params": [
+          "wwid"
+        ]
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/cluster/multipath/wwid/{wwid}",
+        "params": [
+          "alias",
+          "delete",
+          "no_path_retry",
+          "nodes",
+          "paths_expected",
+          "wwid"
+        ],
+        "waitTask": true,
+        "deleteParam": true
+      },
+      "delete": {
+        "method": "DELETE",
+        "path": "/cluster/multipath/wwid/{wwid}",
+        "params": [
+          "wwid"
+        ],
+        "waitTask": true
+      },
+      "attributes": [
+        {
+          "name": "wwid",
+          "pathParam": "wwid",
+          "type": "string",
+          "required": true,
+          "forceNew": true,
+          "description": "The WWID of the LUN to manage via multipath."
+        },
+        {
+          "name": "alias",
+          "type": "string",
+          "optional": true,
+          "description": "The name of the multipath map."
+        },
+        {
+          "name": "delete",
+          "type": "string",
+          "optional": true,
+          "description": "Comma-separated list of settings to unset."
+        },
+        {
+          "name": "no_path_retry",
+          "apiName": "no-path-retry",
+          "type": "string",
+          "optional": true,
+          "description": "The action or number of retries when all paths are down."
+        },
+        {
+          "name": "nodes",
+          "type": "string",
+          "optional": true,
+          "description": "The nodes that should assemble the map, or all nodes when unset."
+        },
+        {
+          "name": "paths_expected",
+          "apiName": "paths-expected",
+          "type": "int64",
+          "optional": true,
+          "description": "The number of paths each node should have to the LUN. A node with fewer paths reports the LUN as degraded."
+        }
+      ]
+    },
+    {
       "name": "pve_nextid",
       "kind": "function",
       "phase": 2,
@@ -13898,6 +14883,12 @@
               "description": "Meta-information about the currently booted kernel of this node."
             },
             {
+              "name": "idle",
+              "type": "int64",
+              "computed": true,
+              "description": "Sum of how much time each core has spent idle, in seconds."
+            },
+            {
               "name": "loadavg",
               "type": "list",
               "elemType": "string",
@@ -13971,6 +14962,12 @@
                 }
               ],
               "computed": true
+            },
+            {
+              "name": "uptime",
+              "type": "int64",
+              "computed": true,
+              "description": "The uptime of the system (including time spent in suspend), in seconds."
             }
           ],
           "computed": true
@@ -13990,6 +14987,13 @@
               "type": "string",
               "computed": true,
               "description": "The short git commit hash ID from which this version was build"
+            },
+            {
+              "name": "ui_version",
+              "apiName": "ui-version",
+              "type": "string",
+              "computed": true,
+              "description": "A string generated from UI package versions, to detect changes."
             },
             {
               "name": "version",
@@ -14726,7 +15730,7 @@
           "name": "device",
           "type": "string",
           "required": true,
-          "description": "The block device you want to create the volume group on"
+          "description": "The block device you want to create the volume group on. Multipath mapped devices are supported."
         },
         {
           "name": "name",
@@ -14747,7 +15751,7 @@
           "type": "bool",
           "optional": true,
           "forceNew": true,
-          "description": "Configure storage using the Volume Group",
+          "description": "Configure storage using the Volume Group. On a SAN LUN, this adds a new shared storage for all nodes. On a local disk, the storage is for this node, or this node joins a matching storage of that ID.",
           "default": 0
         },
         {
@@ -14960,7 +15964,7 @@
           "name": "disk",
           "type": "string",
           "required": true,
-          "description": "Block device name"
+          "description": "Block device name. A SAN LUN can also be given by a by-id or mapper name."
         },
         {
           "name": "node",
@@ -15298,6 +16302,12 @@
               "name": "size",
               "type": "int64",
               "computed": true
+            },
+            {
+              "name": "transport",
+              "type": "string",
+              "computed": true,
+              "description": "The device transport, for example 'sata', 'sas', 'usb', 'fc', 'nvme', 'nvme-fc', or 'nvme-tcp'."
             },
             {
               "name": "used",
@@ -15793,6 +16803,45 @@
       ]
     },
     {
+      "name": "pve_node_maintenance_set",
+      "kind": "action",
+      "phase": 9,
+      "summary": "Enable or disable (HA) maintenance mode for a node.",
+      "idAttrs": [
+        "node"
+      ],
+      "invoke": {
+        "method": "PUT",
+        "path": "/nodes/{node}/maintenance",
+        "params": [
+          "maintenance_mode",
+          "node"
+        ],
+        "waitTask": true
+      },
+      "attributes": [
+        {
+          "name": "maintenance_mode",
+          "apiName": "maintenance-mode",
+          "type": "string",
+          "required": true,
+          "description": "Specifies whether the maintenance mode for the specified node should be enabled or disabled.",
+          "enum": [
+            "enable",
+            "disable"
+          ]
+        },
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "forceNew": true,
+          "description": "The cluster node name."
+        }
+      ]
+    },
+    {
       "name": "pve_node_migrate_all",
       "kind": "action",
       "phase": 6,
@@ -15885,6 +16934,7 @@
           "gateway",
           "gateway6",
           "iface",
+          "ip_forward",
           "mtu",
           "netmask",
           "netmask6",
@@ -15897,7 +16947,8 @@
           "slaves",
           "type",
           "vlan_id",
-          "vlan_raw_device"
+          "vlan_raw_device",
+          "vrf"
         ],
         "waitTask": true,
         "apply": {
@@ -15939,6 +16990,7 @@
           "gateway",
           "gateway6",
           "iface",
+          "ip_forward",
           "mtu",
           "netmask",
           "netmask6",
@@ -15951,7 +17003,8 @@
           "slaves",
           "type",
           "vlan_id",
-          "vlan_raw_device"
+          "vlan_raw_device",
+          "vrf"
         ],
         "waitTask": true,
         "apply": {
@@ -16131,6 +17184,13 @@
           "description": "Default ipv6 gateway address."
         },
         {
+          "name": "ip_forward",
+          "apiName": "ip-forward",
+          "type": "bool",
+          "optional": true,
+          "description": "Enable IPv4 forwarding on the interface, which is needed for interfaces that receive routed traffic, for example the uplinks of an SDN zone with a dedicated VRF. If not set, forwarding follows the defaults of the interface."
+        },
+        {
           "name": "method",
           "type": "string",
           "computed": true,
@@ -16225,6 +17285,19 @@
           "type": "string",
           "optional": true,
           "description": "Specify the raw interface for the vlan interface."
+        },
+        {
+          "name": "vrf",
+          "type": "string",
+          "optional": true,
+          "description": "VRF master interface."
+        },
+        {
+          "name": "vrf_readonly",
+          "apiName": "vrf-readonly",
+          "type": "bool",
+          "computed": true,
+          "description": "The interface belongs to an SDN fabric, an existing VRF can be removed but no VRF can be set."
         }
       ]
     },
@@ -16327,6 +17400,529 @@
           "required": true,
           "forceNew": true,
           "description": "The cluster node name."
+        }
+      ]
+    },
+    {
+      "name": "pve_node_san",
+      "kind": "data_source",
+      "phase": 5,
+      "summary": "SAN view of a node: LUNs, iSCSI initiator/targets, NVMe-oF host identity and controllers.",
+      "idAttrs": [
+        "node"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san",
+          "params": [
+            "node"
+          ],
+          "resultName": "index"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/luns",
+          "params": [
+            "node"
+          ],
+          "resultName": "luns"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/iscsi",
+          "params": [
+            "node"
+          ],
+          "resultName": "iscsi_index"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/iscsi/status",
+          "params": [
+            "node"
+          ],
+          "resultName": "iscsi_status"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/iscsi/target",
+          "params": [
+            "node"
+          ],
+          "resultName": "iscsi_targets"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/nvmeof",
+          "params": [
+            "node"
+          ],
+          "resultName": "nvmeof_index"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/nvmeof/status",
+          "params": [
+            "node"
+          ],
+          "resultName": "nvmeof_status"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/san/nvmeof/controller",
+          "params": [
+            "node"
+          ],
+          "resultName": "nvmeof_controllers"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/san."
+        },
+        {
+          "name": "iscsi_index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/san/iscsi."
+        },
+        {
+          "name": "iscsi_status",
+          "type": "object",
+          "attrs": [
+            {
+              "name": "initiator_alias",
+              "apiName": "initiator-alias",
+              "type": "string",
+              "computed": true,
+              "description": "The initiator alias."
+            },
+            {
+              "name": "initiator_name",
+              "apiName": "initiator-name",
+              "type": "string",
+              "computed": true,
+              "description": "The initiator IQN."
+            },
+            {
+              "name": "supported",
+              "type": "bool",
+              "computed": true,
+              "description": "Whether open-iscsi is installed."
+            }
+          ],
+          "computed": true
+        },
+        {
+          "name": "iscsi_targets",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "devices",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "devpath",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The block device path."
+                },
+                {
+                  "name": "lun",
+                  "type": "int64",
+                  "computed": true,
+                  "description": "The LUN number."
+                }
+              ],
+              "computed": true,
+              "description": "The block devices of the session."
+            },
+            {
+              "name": "kernel_state",
+              "apiName": "kernel-state",
+              "type": "string",
+              "computed": true,
+              "description": "The kernel session state."
+            },
+            {
+              "name": "portal",
+              "type": "string",
+              "computed": true,
+              "description": "The portal address and port."
+            },
+            {
+              "name": "session_id",
+              "apiName": "session-id",
+              "type": "int64",
+              "computed": true,
+              "description": "The kernel session ID."
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "computed": true,
+              "description": "The connection state."
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "computed": true,
+              "description": "The target IQN."
+            },
+            {
+              "name": "used_by_storage",
+              "apiName": "used-by-storage",
+              "type": "string",
+              "computed": true,
+              "description": "An iSCSI storage using the target."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/san/iscsi/target."
+        },
+        {
+          "name": "luns",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "by_id",
+              "apiName": "by-id",
+              "type": "string",
+              "computed": true,
+              "description": "A path under /dev/disk/by-id that encodes the device's identity and has been verified to resolve to this device. Absent when no such link could be verified."
+            },
+            {
+              "name": "detail",
+              "type": "string",
+              "computed": true,
+              "description": "The cached signature or usage when usage is 'other'."
+            },
+            {
+              "name": "devpath",
+              "type": "string",
+              "computed": true,
+              "description": "The device path."
+            },
+            {
+              "name": "iscsi_lun",
+              "apiName": "iscsi-lun",
+              "type": "int64",
+              "computed": true,
+              "description": "The number of the LUN on that target."
+            },
+            {
+              "name": "iscsi_target",
+              "apiName": "iscsi-target",
+              "type": "string",
+              "computed": true,
+              "description": "An iSCSI target through which this node reaches the LUN; one of them if there are several."
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "computed": true
+            },
+            {
+              "name": "multipath",
+              "type": "string",
+              "computed": true,
+              "description": "How the node manages multipath for the LUN: 'manual' for a map with an explicit entry, 'storage' for the map of an iSCSI storage with the 'managed-multipath' option, 'unmanaged' for any other map, 'pending' while a map that an entry, a storage or the allow-list of the node requests does not exist yet, 'none' without a map or request, 'native' for the kernel-native multipath of an NVMe namespace."
+            },
+            {
+              "name": "multipath_storage",
+              "apiName": "multipath-storage",
+              "type": "string",
+              "computed": true,
+              "description": "The multipath-enabled storage the LUN belongs to, whether or not it also has an explicit multipath entry."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true,
+              "description": "The map alias, when different from its WWID."
+            },
+            {
+              "name": "nvme_nsid",
+              "apiName": "nvme-nsid",
+              "type": "int64",
+              "computed": true,
+              "description": "The namespace ID within the NVMe subsystem."
+            },
+            {
+              "name": "nvme_subsystem",
+              "apiName": "nvme-subsystem",
+              "type": "string",
+              "computed": true,
+              "description": "The NVMe subsystem NQN."
+            },
+            {
+              "name": "path_list",
+              "apiName": "path-list",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "address",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The address of the NVMe controller the path uses, or the portal of the iSCSI session of the path."
+                },
+                {
+                  "name": "ana_state",
+                  "apiName": "ana-state",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The Asymmetric Namespace Access state of the namespace on this path, for example optimized or inaccessible."
+                },
+                {
+                  "name": "checker_state",
+                  "apiName": "checker-state",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The state reported by the multipathd path checker, for example ready, ghost or faulty."
+                },
+                {
+                  "name": "device",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The path block device, or the NVMe controller device the path uses."
+                },
+                {
+                  "name": "host_wwpn",
+                  "apiName": "host-wwpn",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The WWPN of the host (initiator) port of Fibre Channel attached paths."
+                },
+                {
+                  "name": "state",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The device mapper state of the path (for example active or failed), the state of the NVMe controller (for example live or connecting), or for a LUN without a map the kernel state of the device (for example running or transport-offline)."
+                },
+                {
+                  "name": "target_wwpn",
+                  "apiName": "target-wwpn",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The WWPN of the target port of Fibre Channel attached paths."
+                }
+              ],
+              "computed": true,
+              "description": "The member paths of the device with their state."
+            },
+            {
+              "name": "paths_active",
+              "apiName": "paths-active",
+              "type": "int64",
+              "computed": true,
+              "description": "The number of active paths whose checker state is ready, ghost, or not reported. Native NVMe paths count when their controller is live and their ANA state is optimized, non-optimized, or not reported. A device of a LUN without a map counts while the kernel reports it as running."
+            },
+            {
+              "name": "paths_expected",
+              "apiName": "paths-expected",
+              "type": "int64",
+              "computed": true,
+              "description": "The number of paths the LUN should have on this node: the highest of the count of its multipath entry and, for each managed iSCSI storage of the LUN, the number of its portals. For a namespace of an NVMe over Fabrics storage, the number of its portals. Absent if no count is known."
+            },
+            {
+              "name": "paths_total",
+              "apiName": "paths-total",
+              "type": "int64",
+              "computed": true,
+              "description": "The number of paths of a multipath mapped device or of an NVMe namespace attached through multiple controllers, or the number of SCSI devices of a LUN without a map."
+            },
+            {
+              "name": "serial",
+              "type": "string",
+              "computed": true
+            },
+            {
+              "name": "size",
+              "type": "int64",
+              "computed": true,
+              "description": "The device size in bytes."
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "computed": true,
+              "description": "The health of the LUN from the state of its paths, when that is known. Absent while a requested multipath map is missing."
+            },
+            {
+              "name": "transport",
+              "type": "string",
+              "computed": true,
+              "description": "The device transport, for example 'sata', 'sas', 'usb', 'fc', 'iscsi', 'nvme', 'nvme-fc', or 'nvme-tcp'."
+            },
+            {
+              "name": "usage",
+              "type": "string",
+              "computed": true,
+              "description": "The usage indicated by cached device metadata."
+            },
+            {
+              "name": "used_by_guest",
+              "apiName": "used-by-guest",
+              "type": "int64",
+              "computed": true,
+              "description": "The ID of the virtual machine that this process belongs to. Only returned with the VM.Audit privilege on it."
+            },
+            {
+              "name": "used_by_process",
+              "apiName": "used-by-process",
+              "type": "string",
+              "computed": true,
+              "description": "A process of the node that has the LUN, one of its paths or a partition open for writing, as PID followed by the command name in parentheses. A guest shows up like this if it has the LUN as disk by its device path or from a third-party storage plugin."
+            },
+            {
+              "name": "used_by_storage",
+              "apiName": "used-by-storage",
+              "type": "string",
+              "computed": true,
+              "description": "The storage that uses the LUN: as its base volume or through the volume group on it, or as an iSCSI or NVMe over Fabrics storage that serves the LUNs of its target or subsystem as images."
+            },
+            {
+              "name": "vendor",
+              "type": "string",
+              "computed": true
+            },
+            {
+              "name": "vgname",
+              "type": "string",
+              "computed": true,
+              "description": "The name of the LVM volume group the device belongs to."
+            },
+            {
+              "name": "wwid",
+              "type": "string",
+              "computed": true,
+              "description": "The LUN WWID."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/san/luns."
+        },
+        {
+          "name": "nvmeof_controllers",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "controller",
+              "type": "string",
+              "computed": true,
+              "description": "The fabrics controller name, for example nvme3."
+            },
+            {
+              "name": "namespaces",
+              "type": "int64",
+              "computed": true,
+              "description": "The number of namespaces of the subsystem, counted by the devices that native NVMe multipath creates for them."
+            },
+            {
+              "name": "portal",
+              "type": "string",
+              "computed": true,
+              "description": "The controller address and port, if applicable."
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "computed": true,
+              "description": "The controller state, such as live or connecting."
+            },
+            {
+              "name": "subsysnqn",
+              "type": "string",
+              "computed": true,
+              "description": "The subsystem NQN."
+            },
+            {
+              "name": "transport",
+              "type": "string",
+              "computed": true,
+              "description": "The controller transport."
+            },
+            {
+              "name": "used_by_storage",
+              "apiName": "used-by-storage",
+              "type": "string",
+              "computed": true,
+              "description": "An NVMe over Fabrics storage using the subsystem."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/san/nvmeof/controller."
+        },
+        {
+          "name": "nvmeof_index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/san/nvmeof."
+        },
+        {
+          "name": "nvmeof_status",
+          "type": "object",
+          "attrs": [
+            {
+              "name": "error",
+              "type": "string",
+              "computed": true,
+              "description": "Why the host identity is unavailable."
+            },
+            {
+              "name": "host_id",
+              "apiName": "host-id",
+              "type": "string",
+              "computed": true,
+              "description": "The persistent host UUID."
+            },
+            {
+              "name": "host_nqn",
+              "apiName": "host-nqn",
+              "type": "string",
+              "computed": true,
+              "description": "The host NQN for target access control."
+            },
+            {
+              "name": "supported",
+              "type": "bool",
+              "computed": true,
+              "description": "Whether nvme-cli is installed."
+            }
+          ],
+          "computed": true
         }
       ]
     },
@@ -17598,6 +19194,7 @@
         "params": [
           "comment",
           "disable",
+          "expression",
           "invert_match",
           "match_calendar",
           "match_field",
@@ -17622,6 +19219,7 @@
           "comment",
           "delete",
           "disable",
+          "expression",
           "invert_match",
           "match_calendar",
           "match_field",
@@ -17669,6 +19267,12 @@
           "optional": true,
           "description": "Disable this matcher",
           "default": 0
+        },
+        {
+          "name": "expression",
+          "type": "string",
+          "optional": true,
+          "description": "Match expression as inline JSON. This option is mutually exclusive with the following options: match-field, match-calendar, match-severity, invert-match and mode. All of these can be represented as (sub)-expressions of this expression"
         },
         {
           "name": "invert_match",
@@ -17884,6 +19488,57 @@
       ]
     },
     {
+      "name": "pve_nvmeof_controller_disconnect",
+      "kind": "action",
+      "phase": 5,
+      "summary": "Disconnect one NVMe over Fabrics controller on a node (refused while an in-use namespace has no other path).",
+      "idAttrs": [
+        "node",
+        "controller"
+      ],
+      "invoke": {
+        "method": "DELETE",
+        "path": "/nodes/{node}/san/nvmeof/controller/{controller}",
+        "params": [
+          "controller",
+          "node",
+          "portal",
+          "subsysnqn"
+        ],
+        "waitTask": true
+      },
+      "attributes": [
+        {
+          "name": "controller",
+          "pathParam": "controller",
+          "type": "string",
+          "required": true,
+          "forceNew": true,
+          "description": "The fabrics controller name, for example nvme3."
+        },
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "forceNew": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "portal",
+          "type": "string",
+          "optional": true,
+          "description": "Refuse unless the controller still has this portal."
+        },
+        {
+          "name": "subsysnqn",
+          "type": "string",
+          "optional": true,
+          "description": "Refuse unless the controller still has this subsystem NQN."
+        }
+      ]
+    },
+    {
       "name": "pve_oci_repo_tags",
       "kind": "data_source",
       "phase": 2,
@@ -18010,6 +19665,7 @@
           "allow_move",
           "comment",
           "delete",
+          "network",
           "poolid",
           "storage",
           "vms"
@@ -18052,7 +19708,7 @@
           "name": "delete",
           "type": "bool",
           "optional": true,
-          "description": "Remove the passed VMIDs and/or storage IDs instead of adding them.",
+          "description": "Remove the passed VMIDs, storage IDs and/or network resources instead of adding them.",
           "default": 0
         },
         {
@@ -18066,6 +19722,19 @@
               "computed": true
             },
             {
+              "name": "network",
+              "type": "string",
+              "computed": true,
+              "description": "The network resource as passed to the 'network' parameter (only for network members)."
+            },
+            {
+              "name": "network_type",
+              "apiName": "network-type",
+              "type": "string",
+              "computed": true,
+              "description": "Type of the network resource (only for network members)."
+            },
+            {
               "name": "node",
               "type": "string",
               "computed": true
@@ -18074,6 +19743,12 @@
               "name": "storage",
               "type": "string",
               "computed": true
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "computed": true,
+              "description": "Human-readable description (only for network members)."
             },
             {
               "name": "type",
@@ -18087,6 +19762,12 @@
             }
           ],
           "computed": true
+        },
+        {
+          "name": "network",
+          "type": "string",
+          "optional": true,
+          "description": "List of network resources to add or remove from this pool. 'vnet/<zone>/<vnet>' allows network devices on the VNet without VLAN tag or trunks, a trailing '/<tag>' allows that VLAN tag, and '/*' allows the VNet with or without any VLAN tag. This only controls the network device configuration, a device without VLAN tag can still carry tagged guest traffic on a VLAN-aware VNet."
         },
         {
           "name": "storage",
@@ -18756,6 +20437,7 @@
           "rate",
           "remove_job",
           "schedule",
+          "skip_freeze_fs",
           "source",
           "target",
           "type"
@@ -18780,6 +20462,7 @@
           "rate",
           "remove_job",
           "schedule",
+          "skip_freeze_fs",
           "source"
         ],
         "waitTask": true,
@@ -18895,6 +20578,14 @@
           "default": "*/15"
         },
         {
+          "name": "skip_freeze_fs",
+          "apiName": "skip-freeze-fs",
+          "type": "bool",
+          "optional": true,
+          "description": "Whether to skip freezing and thawing the guest's filesystems for consistency during replication.",
+          "default": 0
+        },
+        {
           "name": "source",
           "type": "string",
           "optional": true,
@@ -18978,10 +20669,119 @@
           "type": "list",
           "elemAttrs": [
             {
+              "name": "comment",
+              "type": "string",
+              "computed": true,
+              "description": "Description."
+            },
+            {
+              "name": "disable",
+              "type": "bool",
+              "computed": true,
+              "description": "Whether the job is disabled."
+            },
+            {
+              "name": "duration",
+              "type": "float64",
+              "computed": true,
+              "description": "Duration of the last run in seconds."
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "computed": true,
+              "description": "Error of the last failed run."
+            },
+            {
+              "name": "fail_count",
+              "type": "int64",
+              "computed": true,
+              "description": "Number of consecutive failed runs."
+            },
+            {
+              "name": "guest",
+              "type": "int64",
+              "computed": true,
+              "description": "Guest ID."
+            },
+            {
               "name": "api_id",
               "apiName": "id",
               "type": "string",
-              "computed": true
+              "computed": true,
+              "description": "Replication Job ID. The ID is composed of a Guest ID and a job number, separated by a hyphen, i.e. '<GUEST>-<JOBNUM>'."
+            },
+            {
+              "name": "jobnum",
+              "type": "int64",
+              "computed": true,
+              "description": "Unique, sequential ID assigned to each job."
+            },
+            {
+              "name": "last_sync",
+              "type": "int64",
+              "computed": true,
+              "description": "Start of the last successful run (UNIX epoch), 0 if there was none."
+            },
+            {
+              "name": "last_try",
+              "type": "int64",
+              "computed": true,
+              "description": "Start of the last run (UNIX epoch), 0 if there was none."
+            },
+            {
+              "name": "next_sync",
+              "type": "int64",
+              "computed": true,
+              "description": "Scheduled start of the next run (UNIX epoch), 0 if none is due."
+            },
+            {
+              "name": "pid",
+              "type": "int64",
+              "computed": true,
+              "description": "Process ID of the currently running job."
+            },
+            {
+              "name": "rate",
+              "type": "float64",
+              "computed": true,
+              "description": "Rate limit in mbps (megabytes per second) as floating point number."
+            },
+            {
+              "name": "remove_job",
+              "type": "string",
+              "computed": true,
+              "description": "Whether the job is marked for removal, and in which mode."
+            },
+            {
+              "name": "schedule",
+              "type": "string",
+              "computed": true,
+              "description": "Storage replication schedule."
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "computed": true,
+              "description": "The node the guest was on when the job last ran."
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "computed": true,
+              "description": "Target node."
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "computed": true,
+              "description": "Section type."
+            },
+            {
+              "name": "vmtype",
+              "type": "string",
+              "computed": true,
+              "description": "Guest type."
             }
           ],
           "computed": true,
@@ -18990,6 +20790,123 @@
         {
           "name": "status",
           "type": "object",
+          "attrs": [
+            {
+              "name": "comment",
+              "type": "string",
+              "computed": true,
+              "description": "Description."
+            },
+            {
+              "name": "disable",
+              "type": "bool",
+              "computed": true,
+              "description": "Whether the job is disabled."
+            },
+            {
+              "name": "duration",
+              "type": "float64",
+              "computed": true,
+              "description": "Duration of the last run in seconds."
+            },
+            {
+              "name": "error",
+              "type": "string",
+              "computed": true,
+              "description": "Error of the last failed run."
+            },
+            {
+              "name": "fail_count",
+              "type": "int64",
+              "computed": true,
+              "description": "Number of consecutive failed runs."
+            },
+            {
+              "name": "guest",
+              "type": "int64",
+              "computed": true,
+              "description": "Guest ID."
+            },
+            {
+              "name": "api_id",
+              "apiName": "id",
+              "type": "string",
+              "computed": true,
+              "description": "Replication Job ID. The ID is composed of a Guest ID and a job number, separated by a hyphen, i.e. '<GUEST>-<JOBNUM>'."
+            },
+            {
+              "name": "jobnum",
+              "type": "int64",
+              "computed": true,
+              "description": "Unique, sequential ID assigned to each job."
+            },
+            {
+              "name": "last_sync",
+              "type": "int64",
+              "computed": true,
+              "description": "Start of the last successful run (UNIX epoch), 0 if there was none."
+            },
+            {
+              "name": "last_try",
+              "type": "int64",
+              "computed": true,
+              "description": "Start of the last run (UNIX epoch), 0 if there was none."
+            },
+            {
+              "name": "next_sync",
+              "type": "int64",
+              "computed": true,
+              "description": "Scheduled start of the next run (UNIX epoch), 0 if none is due."
+            },
+            {
+              "name": "pid",
+              "type": "int64",
+              "computed": true,
+              "description": "Process ID of the currently running job."
+            },
+            {
+              "name": "rate",
+              "type": "float64",
+              "computed": true,
+              "description": "Rate limit in mbps (megabytes per second) as floating point number."
+            },
+            {
+              "name": "remove_job",
+              "type": "string",
+              "computed": true,
+              "description": "Whether the job is marked for removal, and in which mode."
+            },
+            {
+              "name": "schedule",
+              "type": "string",
+              "computed": true,
+              "description": "Storage replication schedule."
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "computed": true,
+              "description": "The node the guest was on when the job last ran."
+            },
+            {
+              "name": "target",
+              "type": "string",
+              "computed": true,
+              "description": "Target node."
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "computed": true,
+              "description": "Section type."
+            },
+            {
+              "name": "vmtype",
+              "type": "string",
+              "computed": true,
+              "description": "Guest type."
+            }
+          ],
           "computed": true
         }
       ]
@@ -19379,6 +21296,116 @@
       ]
     },
     {
+      "name": "pve_san_status",
+      "kind": "data_source",
+      "phase": 5,
+      "summary": "Cluster SAN status: node initiator names and per-node multipath health of each LUN.",
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/cluster/san",
+          "resultName": "index"
+        },
+        {
+          "method": "GET",
+          "path": "/cluster/san/status",
+          "resultName": "status"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /cluster/san."
+        },
+        {
+          "name": "status",
+          "type": "object",
+          "attrs": [
+            {
+              "name": "luns",
+              "type": "list",
+              "elemAttrs": [
+                {
+                  "name": "explicit",
+                  "type": "bool",
+                  "computed": true,
+                  "description": "An explicit entry exists."
+                },
+                {
+                  "name": "multipath_storage",
+                  "apiName": "multipath-storage",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The storage that requests the map of the LUN."
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The alias of the explicit entry, or else the name of the map on a node if it differs from the WWID."
+                },
+                {
+                  "name": "native",
+                  "type": "bool",
+                  "computed": true,
+                  "description": "An NVMe namespace, which uses the native multipath of the kernel."
+                },
+                {
+                  "name": "nodes",
+                  "type": "object",
+                  "computed": true,
+                  "description": "Path health keyed by node name."
+                },
+                {
+                  "name": "size",
+                  "type": "int64",
+                  "computed": true,
+                  "description": "The size of the LUN in bytes, as a node reports it."
+                },
+                {
+                  "name": "state",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The worst state of the LUN among its nodes, or 'unknown' if no node's state is known."
+                },
+                {
+                  "name": "used_by_storage",
+                  "apiName": "used-by-storage",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The storage that uses the LUN: as its base volume or through the volume group on it, or as an iSCSI or NVMe over Fabrics storage that serves the LUNs of its target or subsystem as images."
+                },
+                {
+                  "name": "wwid",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The LUN WWID."
+                }
+              ],
+              "computed": true,
+              "description": "One entry per LUN or NVMe namespace, identified by its WWID, with its path health on each node and the overall cluster state."
+            },
+            {
+              "name": "nodes",
+              "type": "object",
+              "computed": true,
+              "description": "The SAN status of each cluster node, keyed by node name."
+            }
+          ],
+          "computed": true
+        }
+      ]
+    },
+    {
       "name": "pve_schedule_analyze",
       "kind": "function",
       "phase": 9,
@@ -19729,8 +21756,7 @@
           "name": "key",
           "type": "string",
           "required": true,
-          "sensitive": true,
-          "description": "<string>"
+          "sensitive": true
         },
         {
           "name": "type",
@@ -19744,8 +21770,7 @@
         {
           "name": "url",
           "type": "string",
-          "required": true,
-          "description": "<string>"
+          "required": true
         },
         {
           "name": "delete",
@@ -19845,7 +21870,8 @@
           "persistent_keepalive",
           "protocol",
           "redistribute",
-          "route_filter"
+          "route_filter",
+          "zone"
         ],
         "waitTask": true
       },
@@ -19871,7 +21897,8 @@
           "persistent_keepalive",
           "protocol",
           "redistribute",
-          "route_filter"
+          "route_filter",
+          "zone"
         ],
         "waitTask": true,
         "deleteParam": true
@@ -19975,6 +22002,12 @@
           "type": "string",
           "optional": true,
           "description": "A prefix list that should be used for filtering routes that are to be installed into the kernel routing table"
+        },
+        {
+          "name": "zone",
+          "type": "string",
+          "optional": true,
+          "description": "Simple zone whose VRF contains this fabric."
         }
       ]
     },
@@ -20222,11 +22255,79 @@
               "description": "The IP prefix for Node IPs"
             },
             {
-              "name": "lock_token",
-              "apiName": "lock-token",
-              "type": "string",
+              "name": "pending",
+              "type": "object",
+              "attrs": [
+                {
+                  "name": "area",
+                  "type": "string",
+                  "computed": true,
+                  "description": "OSPF area. Either a IPv4 address or a 32-bit number. Gets validated in rust."
+                },
+                {
+                  "name": "csnp_interval",
+                  "type": "float64",
+                  "computed": true,
+                  "description": "The csnp_interval property for Openfabric"
+                },
+                {
+                  "name": "hello_interval",
+                  "type": "float64",
+                  "computed": true,
+                  "description": "The hello_interval property for Openfabric"
+                },
+                {
+                  "name": "api_id",
+                  "apiName": "id",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Identifier for SDN fabrics"
+                },
+                {
+                  "name": "ip6_prefix",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The IP prefix for Node IPs"
+                },
+                {
+                  "name": "ip_prefix",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The IP prefix for Node IPs"
+                },
+                {
+                  "name": "persistent_keepalive",
+                  "type": "float64",
+                  "computed": true,
+                  "description": "A seconds interval, between 1 and 65535 inclusive, of how often to send an authenticated empty packet to the peer for the purpose of keeping a stateful firewall or NAT mapping valid persistently. For example, if the interface very rarely sends traffic, but it might at anytime receive traffic from another node, and it is behind NAT, the interface might benefit from having a persistent keepalive interval of 25 seconds. If unset or set to 0, it is turned off"
+                },
+                {
+                  "name": "protocol",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Type of configuration entry in an SDN Fabric section config"
+                },
+                {
+                  "name": "redistribute",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true
+                },
+                {
+                  "name": "route_filter",
+                  "type": "string",
+                  "computed": true,
+                  "description": "A prefix list that should be used for filtering routes that are to be installed into the kernel routing table"
+                },
+                {
+                  "name": "zone",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Simple zone whose VRF contains this fabric."
+                }
+              ],
               "computed": true,
-              "description": "the token for unlocking the global SDN configuration"
+              "description": "Changes that are not applied yet, 'deleted' for removed values. A new entry has all its values here."
             },
             {
               "name": "persistent_keepalive",
@@ -20251,6 +22352,18 @@
               "type": "string",
               "computed": true,
               "description": "A prefix list that should be used for filtering routes that are to be installed into the kernel routing table"
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "computed": true,
+              "description": "State of the SDN configuration object."
+            },
+            {
+              "name": "zone",
+              "type": "string",
+              "computed": true,
+              "description": "Simple zone whose VRF contains this fabric."
             }
           ],
           "computed": true
@@ -20316,13 +22429,6 @@
               "description": "IPv6 address for this node"
             },
             {
-              "name": "lock_token",
-              "apiName": "lock-token",
-              "type": "string",
-              "computed": true,
-              "description": "the token for unlocking the global SDN configuration"
-            },
-            {
               "name": "node_id",
               "type": "string",
               "computed": true,
@@ -20333,6 +22439,81 @@
               "type": "list",
               "elemType": "string",
               "computed": true
+            },
+            {
+              "name": "pending",
+              "type": "object",
+              "attrs": [
+                {
+                  "name": "allowed_ips",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true,
+                  "description": "A list of IPs that are routable via this node in the WireGuard fabric."
+                },
+                {
+                  "name": "endpoint",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The endpoint used for connecting to this node."
+                },
+                {
+                  "name": "fabric_id",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Identifier for SDN fabrics"
+                },
+                {
+                  "name": "interfaces",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true
+                },
+                {
+                  "name": "ip",
+                  "type": "string",
+                  "computed": true,
+                  "description": "IPv4 address for this node"
+                },
+                {
+                  "name": "ip6",
+                  "type": "string",
+                  "computed": true,
+                  "description": "IPv6 address for this node"
+                },
+                {
+                  "name": "node_id",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Identifier for nodes in an SDN fabric"
+                },
+                {
+                  "name": "peers",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true
+                },
+                {
+                  "name": "protocol",
+                  "type": "string",
+                  "computed": true,
+                  "description": "Type of configuration entry in an SDN Fabric section config"
+                },
+                {
+                  "name": "public_key",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The public key for the external node."
+                },
+                {
+                  "name": "role",
+                  "type": "string",
+                  "computed": true,
+                  "description": "The role of this node in the WireGuard fabric."
+                }
+              ],
+              "computed": true,
+              "description": "Changes that are not applied yet, 'deleted' for removed values. A new entry has all its values here."
             },
             {
               "name": "protocol",
@@ -20351,6 +22532,12 @@
               "type": "string",
               "computed": true,
               "description": "The role of this node in the WireGuard fabric."
+            },
+            {
+              "name": "state",
+              "type": "string",
+              "computed": true,
+              "description": "State of the SDN configuration object."
             }
           ],
           "computed": true,
@@ -20405,16 +22592,16 @@
           "description": "The SDN vnet object identifier."
         },
         {
-          "name": "zone",
-          "type": "string",
-          "required": true,
-          "description": "The SDN zone object identifier."
-        },
-        {
           "name": "mac",
           "type": "string",
           "optional": true,
           "description": "Unicast MAC address."
+        },
+        {
+          "name": "zone",
+          "type": "string",
+          "optional": true,
+          "description": "DEPRECATED: value is ignored and parameter will be removed with PVE 10"
         }
       ]
     },
@@ -20520,14 +22707,12 @@
           "name": "token",
           "type": "string",
           "optional": true,
-          "sensitive": true,
-          "description": "<string>"
+          "sensitive": true
         },
         {
           "name": "url",
           "type": "string",
-          "optional": true,
-          "description": "<string>"
+          "optional": true
         }
       ]
     },
@@ -21400,10 +23585,24 @@
           "type": "list",
           "elemAttrs": [
             {
+              "name": "listen_port",
+              "apiName": "listen-port",
+              "type": "float64",
+              "computed": true,
+              "description": "The listen port of the interface, omitted if WireGuard does not report the interface (WireGuard only)."
+            },
+            {
               "name": "name",
               "type": "string",
               "computed": true,
               "description": "The name of the network interface."
+            },
+            {
+              "name": "public_key",
+              "apiName": "public-key",
+              "type": "string",
+              "computed": true,
+              "description": "The public key of the interface, omitted if WireGuard does not report one (WireGuard only)."
             },
             {
               "name": "state",
@@ -21415,7 +23614,7 @@
               "name": "type",
               "type": "string",
               "computed": true,
-              "description": "The type of this interface in the fabric (e.g. Point-to-Point, Broadcast, ..)."
+              "description": "The type of this interface in the fabric (e.g. Point-to-Point, Broadcast, ..). Omitted for WireGuard if the interface is missing or is not a WireGuard interface."
             }
           ],
           "computed": true,
@@ -21485,22 +23684,76 @@
           "type": "list",
           "elemAttrs": [
             {
+              "name": "allowed_ips",
+              "apiName": "allowed-ips",
+              "type": "string",
+              "computed": true,
+              "description": "The allowed IPs for this neighbor, omitted if there are none (WireGuard only)"
+            },
+            {
+              "name": "bytes_rx",
+              "apiName": "bytes-rx",
+              "type": "float64",
+              "computed": true,
+              "description": "The number of bytes received from this neighbor (WireGuard only)"
+            },
+            {
+              "name": "bytes_tx",
+              "apiName": "bytes-tx",
+              "type": "float64",
+              "computed": true,
+              "description": "The number of bytes transmitted to this neighbor (WireGuard only)"
+            },
+            {
+              "name": "interface",
+              "type": "string",
+              "computed": true,
+              "description": "The name of the interface that uses this neighbor as a peer (WireGuard only)"
+            },
+            {
+              "name": "latest_handshake",
+              "apiName": "latest-handshake",
+              "type": "float64",
+              "computed": true,
+              "description": "UNIX Timestamp of the last successful handshake, omitted if no handshake happened yet (WireGuard only)"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "computed": true,
+              "description": "The name for this neighbor in the WireGuard fabric. Omitted for peers that are not part of the fabric configuration. (WireGuard only)"
+            },
+            {
               "name": "neighbor",
               "type": "string",
               "computed": true,
-              "description": "The IP or hostname of the neighbor."
+              "description": "The IP or hostname of the neighbor. For WireGuard, the endpoint currently used, including the port. Omitted for WireGuard peers without a known endpoint."
+            },
+            {
+              "name": "persistent_keepalive",
+              "apiName": "persistent-keepalive",
+              "type": "float64",
+              "computed": true,
+              "description": "The currently used persistent keepalive interval for this neighbor in seconds, omitted if disabled (WireGuard only)"
+            },
+            {
+              "name": "public_key",
+              "apiName": "public-key",
+              "type": "string",
+              "computed": true,
+              "description": "The public key used for this neighbor (WireGuard only)"
             },
             {
               "name": "status",
               "type": "string",
               "computed": true,
-              "description": "The status of the neighbor, as returned by FRR."
+              "description": "The status of the neighbor. As returned by FRR for OSPF, Openfabric and BGP. For WireGuard, derived from the latest handshake: 'active' if the peer has a recent session, 'down' if it is unreachable despite persistent keepalive, 'idle' otherwise."
             },
             {
               "name": "uptime",
               "type": "string",
               "computed": true,
-              "description": "The uptime of this neighbor, as returned by FRR (e.g. 8h24m12s)."
+              "description": "The uptime of this neighbor, as returned by FRR, e.g. 8h24m12s (OSPF, Openfabric, BGP only)"
             }
           ],
           "computed": true,
@@ -21682,7 +23935,7 @@
           "apiName": "dhcp-dns-server",
           "type": "string",
           "optional": true,
-          "description": "IP address for the DNS server"
+          "description": "DNS server IP address. Must use the same address family as the subnet."
         },
         {
           "name": "dhcp_range",
@@ -22135,6 +24388,8 @@
           "bridge",
           "bridge_disable_mac_learning",
           "controller",
+          "ct_zone",
+          "dedicated_vrf",
           "dhcp",
           "disable_arp_nd_suppression",
           "dns",
@@ -22151,6 +24406,7 @@
           "nodes",
           "peers",
           "reversedns",
+          "route",
           "rt_import",
           "secondary_controllers",
           "tag",
@@ -22177,6 +24433,8 @@
           "bridge",
           "bridge_disable_mac_learning",
           "controller",
+          "ct_zone",
+          "dedicated_vrf",
           "delete",
           "dhcp",
           "disable_arp_nd_suppression",
@@ -22194,6 +24452,7 @@
           "nodes",
           "peers",
           "reversedns",
+          "route",
           "rt_import",
           "secondary_controllers",
           "tag",
@@ -22262,6 +24521,21 @@
           "type": "string",
           "optional": true,
           "description": "Controller for this zone."
+        },
+        {
+          "name": "ct_zone",
+          "apiName": "ct-zone",
+          "type": "int64",
+          "optional": true,
+          "description": "Conntrack zone of the dedicated VRF, assigned automatically."
+        },
+        {
+          "name": "dedicated_vrf",
+          "apiName": "dedicated-vrf",
+          "type": "bool",
+          "optional": true,
+          "description": "Create a dedicated VRF for the zone.",
+          "default": 0
         },
         {
           "name": "delete",
@@ -22372,6 +24646,13 @@
           "type": "string",
           "optional": true,
           "description": "reverse dns api server"
+        },
+        {
+          "name": "route",
+          "type": "list",
+          "elemType": "string",
+          "optional": true,
+          "description": "Static routes of a simple zone, installed in its dedicated VRF, which they require."
         },
         {
           "name": "rt_import",
@@ -22573,603 +24854,6 @@
     },
     {
       "name": "pve_storage",
-      "kind": "resource",
-      "phase": 5,
-      "summary": "Cluster storage configuration (any backend: dir, nfs, cifs, zfs, lvm, ceph, pbs, …).",
-      "idAttrs": [
-        "storage"
-      ],
-      "create": {
-        "method": "POST",
-        "path": "/storage",
-        "params": [
-          "authsupported",
-          "base",
-          "blocksize",
-          "bwlimit",
-          "comstar_hg",
-          "comstar_tg",
-          "content",
-          "content_dirs",
-          "create_base_path",
-          "create_subdirs",
-          "data_pool",
-          "datastore",
-          "disable",
-          "domain",
-          "encryption_key",
-          "export",
-          "fingerprint",
-          "format",
-          "fs_name",
-          "fuse",
-          "is_mountpoint",
-          "iscsiprovider",
-          "keyring",
-          "krbd",
-          "lio_tpg",
-          "master_pubkey",
-          "max_protected_backups",
-          "mkdir",
-          "monhost",
-          "mountpoint",
-          "namespace",
-          "nocow",
-          "nodes",
-          "nowritecache",
-          "options",
-          "password",
-          "path",
-          "pool",
-          "port",
-          "portal",
-          "preallocation",
-          "prune_backups",
-          "saferemove",
-          "saferemove_stepsize",
-          "saferemove_throughput",
-          "server",
-          "share",
-          "shared",
-          "skip_cert_verification",
-          "smbversion",
-          "snapshot_as_volume_chain",
-          "sparse",
-          "storage",
-          "subdir",
-          "tagged_only",
-          "target",
-          "thinpool",
-          "type",
-          "username",
-          "vgname",
-          "zfs_base_path"
-        ],
-        "waitTask": true
-      },
-      "read": {
-        "method": "GET",
-        "path": "/storage/{storage}",
-        "params": [
-          "storage"
-        ]
-      },
-      "update": {
-        "method": "PUT",
-        "path": "/storage/{storage}",
-        "params": [
-          "blocksize",
-          "bwlimit",
-          "comstar_hg",
-          "comstar_tg",
-          "content",
-          "content_dirs",
-          "create_base_path",
-          "create_subdirs",
-          "data_pool",
-          "delete",
-          "disable",
-          "domain",
-          "encryption_key",
-          "fingerprint",
-          "format",
-          "fs_name",
-          "fuse",
-          "is_mountpoint",
-          "keyring",
-          "krbd",
-          "lio_tpg",
-          "master_pubkey",
-          "max_protected_backups",
-          "mkdir",
-          "monhost",
-          "mountpoint",
-          "namespace",
-          "nocow",
-          "nodes",
-          "nowritecache",
-          "options",
-          "password",
-          "pool",
-          "port",
-          "preallocation",
-          "prune_backups",
-          "saferemove",
-          "saferemove_stepsize",
-          "saferemove_throughput",
-          "server",
-          "shared",
-          "skip_cert_verification",
-          "smbversion",
-          "snapshot_as_volume_chain",
-          "sparse",
-          "storage",
-          "subdir",
-          "tagged_only",
-          "username",
-          "zfs_base_path"
-        ],
-        "waitTask": true,
-        "deleteParam": true
-      },
-      "delete": {
-        "method": "DELETE",
-        "path": "/storage/{storage}",
-        "params": [
-          "storage"
-        ],
-        "waitTask": true
-      },
-      "attributes": [
-        {
-          "name": "storage",
-          "pathParam": "storage",
-          "type": "string",
-          "required": true,
-          "forceNew": true,
-          "description": "The storage identifier."
-        },
-        {
-          "name": "type",
-          "type": "string",
-          "required": true,
-          "description": "Storage type.",
-          "enum": [
-            "btrfs",
-            "cephfs",
-            "cifs",
-            "dir",
-            "esxi",
-            "iscsi",
-            "iscsidirect",
-            "lvm",
-            "lvmthin",
-            "nfs",
-            "pbs",
-            "rbd",
-            "zfs",
-            "zfspool"
-          ]
-        },
-        {
-          "name": "authsupported",
-          "type": "string",
-          "optional": true,
-          "description": "Authsupported."
-        },
-        {
-          "name": "base",
-          "type": "string",
-          "optional": true,
-          "description": "Base volume. This volume is automatically activated."
-        },
-        {
-          "name": "blocksize",
-          "type": "string",
-          "optional": true,
-          "description": "ZFS block size"
-        },
-        {
-          "name": "bwlimit",
-          "type": "string",
-          "optional": true,
-          "description": "Set I/O bandwidth limit for various operations (in KiB/s)."
-        },
-        {
-          "name": "comstar_hg",
-          "type": "string",
-          "optional": true,
-          "description": "host group for comstar views"
-        },
-        {
-          "name": "comstar_tg",
-          "type": "string",
-          "optional": true,
-          "description": "target group for comstar views"
-        },
-        {
-          "name": "content",
-          "type": "set",
-          "elemType": "string",
-          "optional": true,
-          "description": "Allowed content types.\n\nNOTE: the value 'rootdir' is used for Containers, and value 'images' for VMs.\n"
-        },
-        {
-          "name": "content_dirs",
-          "apiName": "content-dirs",
-          "type": "string",
-          "optional": true,
-          "description": "Overrides for default content type directories."
-        },
-        {
-          "name": "create_base_path",
-          "apiName": "create-base-path",
-          "type": "bool",
-          "optional": true,
-          "description": "Create the base directory if it doesn't exist.",
-          "default": "yes"
-        },
-        {
-          "name": "create_subdirs",
-          "apiName": "create-subdirs",
-          "type": "bool",
-          "optional": true,
-          "description": "Populate the directory with the default structure.",
-          "default": "yes"
-        },
-        {
-          "name": "data_pool",
-          "apiName": "data-pool",
-          "type": "string",
-          "optional": true,
-          "description": "Data Pool (for erasure coding only)"
-        },
-        {
-          "name": "datastore",
-          "type": "string",
-          "optional": true,
-          "description": "Proxmox Backup Server datastore name."
-        },
-        {
-          "name": "delete",
-          "type": "string",
-          "optional": true,
-          "description": "A list of settings you want to delete."
-        },
-        {
-          "name": "disable",
-          "type": "bool",
-          "optional": true,
-          "description": "Flag to disable the storage."
-        },
-        {
-          "name": "domain",
-          "type": "string",
-          "optional": true,
-          "description": "CIFS domain."
-        },
-        {
-          "name": "encryption_key",
-          "apiName": "encryption-key",
-          "type": "string",
-          "optional": true,
-          "description": "Encryption key. Use 'autogen' to generate one automatically without passphrase."
-        },
-        {
-          "name": "export",
-          "type": "string",
-          "optional": true,
-          "description": "NFS export path."
-        },
-        {
-          "name": "fingerprint",
-          "type": "string",
-          "optional": true,
-          "description": "Certificate SHA 256 fingerprint."
-        },
-        {
-          "name": "format",
-          "type": "string",
-          "optional": true,
-          "description": "Default image format.",
-          "enum": [
-            "raw",
-            "qcow2",
-            "subvol",
-            "vmdk"
-          ]
-        },
-        {
-          "name": "fs_name",
-          "apiName": "fs-name",
-          "type": "string",
-          "optional": true,
-          "description": "The Ceph filesystem name."
-        },
-        {
-          "name": "fuse",
-          "type": "bool",
-          "optional": true,
-          "description": "Mount CephFS through FUSE."
-        },
-        {
-          "name": "is_mountpoint",
-          "type": "string",
-          "optional": true,
-          "description": "Assume the given path is an externally managed mountpoint and consider the storage offline if it is not mounted. Using a boolean (yes/no) value serves as a shortcut to using the target path in this field.",
-          "default": "no"
-        },
-        {
-          "name": "iscsiprovider",
-          "type": "string",
-          "optional": true,
-          "description": "iscsi provider"
-        },
-        {
-          "name": "keyring",
-          "type": "string",
-          "optional": true,
-          "description": "Client keyring contents (for external clusters)."
-        },
-        {
-          "name": "krbd",
-          "type": "bool",
-          "optional": true,
-          "description": "Always access rbd through krbd kernel module.",
-          "default": 0
-        },
-        {
-          "name": "lio_tpg",
-          "type": "string",
-          "optional": true,
-          "description": "target portal group for Linux LIO targets"
-        },
-        {
-          "name": "master_pubkey",
-          "apiName": "master-pubkey",
-          "type": "string",
-          "optional": true,
-          "description": "Base64-encoded, PEM-formatted public RSA key. Used to encrypt a copy of the encryption-key which will be added to each encrypted backup."
-        },
-        {
-          "name": "max_protected_backups",
-          "apiName": "max-protected-backups",
-          "type": "int64",
-          "optional": true,
-          "description": "Maximal number of protected backups per guest. Use '-1' for unlimited.",
-          "default": "Unlimited for users with Datastore.Allocate privilege, 5 for other users"
-        },
-        {
-          "name": "mkdir",
-          "type": "bool",
-          "optional": true,
-          "description": "Create the directory if it doesn't exist and populate it with default sub-dirs. NOTE: Deprecated, use the 'create-base-path' and 'create-subdirs' options instead.",
-          "default": "yes"
-        },
-        {
-          "name": "monhost",
-          "type": "string",
-          "optional": true,
-          "description": "IP addresses of monitors (for external clusters)."
-        },
-        {
-          "name": "mountpoint",
-          "type": "string",
-          "optional": true,
-          "description": "mount point"
-        },
-        {
-          "name": "namespace",
-          "type": "string",
-          "optional": true,
-          "description": "Namespace."
-        },
-        {
-          "name": "nocow",
-          "type": "bool",
-          "optional": true,
-          "description": "Set the NOCOW flag on files. Disables data checksumming and causes data errors to be unrecoverable from while allowing direct I/O. Only use this if data does not need to be any more safe than on a single ext4 formatted disk with no underlying raid system.",
-          "default": 0
-        },
-        {
-          "name": "nodes",
-          "type": "string",
-          "optional": true,
-          "description": "List of nodes for which the storage configuration applies."
-        },
-        {
-          "name": "nowritecache",
-          "type": "bool",
-          "optional": true,
-          "description": "disable write caching on the target"
-        },
-        {
-          "name": "options",
-          "type": "string",
-          "optional": true,
-          "description": "NFS/CIFS mount options (see 'man nfs' or 'man mount.cifs')"
-        },
-        {
-          "name": "password",
-          "type": "string",
-          "optional": true,
-          "sensitive": true,
-          "description": "Password for accessing the share/datastore."
-        },
-        {
-          "name": "path",
-          "type": "string",
-          "optional": true,
-          "description": "File system path."
-        },
-        {
-          "name": "pool",
-          "type": "string",
-          "optional": true,
-          "description": "Pool."
-        },
-        {
-          "name": "port",
-          "type": "int64",
-          "optional": true,
-          "description": "Use this port to connect to the storage instead of the default one (for example, with PBS or ESXi). For NFS and CIFS, use the 'options' option to configure the port via the mount options."
-        },
-        {
-          "name": "portal",
-          "type": "string",
-          "optional": true,
-          "description": "iSCSI portal (IP or DNS name with optional port)."
-        },
-        {
-          "name": "preallocation",
-          "type": "string",
-          "optional": true,
-          "description": "Preallocation mode for raw and qcow2 images. Using 'metadata' on raw images results in preallocation=off.",
-          "default": "metadata",
-          "enum": [
-            "off",
-            "metadata",
-            "falloc",
-            "full"
-          ]
-        },
-        {
-          "name": "prune_backups",
-          "apiName": "prune-backups",
-          "type": "string",
-          "optional": true,
-          "description": "The retention options with shorter intervals are processed first with --keep-last being the very first one. Each option covers a specific period of time. We say that backups within this period are covered by this option. The next option does not take care of already covered backups and only considers older backups."
-        },
-        {
-          "name": "saferemove",
-          "type": "bool",
-          "optional": true,
-          "description": "Zero-out data when removing LVs."
-        },
-        {
-          "name": "saferemove_stepsize",
-          "apiName": "saferemove-stepsize",
-          "type": "int64",
-          "optional": true,
-          "description": "Wipe step size in MiB. It will be capped to the maximum supported by the storage.",
-          "default": 32,
-          "enum": [
-            "1",
-            "2",
-            "4",
-            "8",
-            "16",
-            "32"
-          ]
-        },
-        {
-          "name": "saferemove_throughput",
-          "type": "string",
-          "optional": true,
-          "description": "Wipe throughput (cstream -t parameter value)."
-        },
-        {
-          "name": "server",
-          "type": "string",
-          "optional": true,
-          "description": "Server IP or DNS name."
-        },
-        {
-          "name": "share",
-          "type": "string",
-          "optional": true,
-          "description": "CIFS share."
-        },
-        {
-          "name": "shared",
-          "type": "bool",
-          "optional": true,
-          "description": "Indicate that this is a single storage with the same contents on all nodes (or all listed in the 'nodes' option). It will not make the contents of a local storage automatically accessible to other nodes, it just marks an already shared storage as such!"
-        },
-        {
-          "name": "skip_cert_verification",
-          "apiName": "skip-cert-verification",
-          "type": "bool",
-          "optional": true,
-          "description": "Disable TLS certificate verification, only enable on fully trusted networks!",
-          "default": "false"
-        },
-        {
-          "name": "smbversion",
-          "type": "string",
-          "optional": true,
-          "description": "SMB protocol version. 'default' if not set, negotiates the highest SMB2+ version supported by both the client and server.",
-          "default": "default",
-          "enum": [
-            "default",
-            "2.0",
-            "2.1",
-            "3",
-            "3.0",
-            "3.11"
-          ]
-        },
-        {
-          "name": "snapshot_as_volume_chain",
-          "apiName": "snapshot-as-volume-chain",
-          "type": "bool",
-          "optional": true,
-          "description": "Enable support for creating storage-vendor agnostic snapshot through volume backing-chains.",
-          "default": 0
-        },
-        {
-          "name": "sparse",
-          "type": "bool",
-          "optional": true,
-          "description": "use sparse volumes"
-        },
-        {
-          "name": "subdir",
-          "type": "string",
-          "optional": true,
-          "description": "Subdir to mount."
-        },
-        {
-          "name": "tagged_only",
-          "type": "bool",
-          "optional": true,
-          "description": "Only list logical volumes tagged with 'pve-vm-ID'."
-        },
-        {
-          "name": "target",
-          "type": "string",
-          "optional": true,
-          "description": "iSCSI target."
-        },
-        {
-          "name": "thinpool",
-          "type": "string",
-          "optional": true,
-          "description": "LVM thin pool LV name."
-        },
-        {
-          "name": "username",
-          "type": "string",
-          "optional": true,
-          "description": "RBD Id."
-        },
-        {
-          "name": "vgname",
-          "type": "string",
-          "optional": true,
-          "description": "Volume group name."
-        },
-        {
-          "name": "zfs_base_path",
-          "apiName": "zfs-base-path",
-          "type": "string",
-          "optional": true,
-          "description": "Base path where to look for the created ZFS block devices. Set automatically during creation if not specified. Usually '/dev/zvol'."
-        }
-      ]
-    },
-    {
-      "name": "pve_storage",
       "kind": "data_source",
       "phase": 5,
       "summary": "All cluster storages; optionally the content overview of one storage on one node.",
@@ -23249,6 +24933,7 @@
             "lvm",
             "lvmthin",
             "nfs",
+            "nvmeof",
             "pbs",
             "rbd",
             "zfs",
@@ -23351,10 +25036,637 @@
               "type": "string",
               "computed": true,
               "description": "Volume identifier."
+            },
+            {
+              "name": "vtype",
+              "type": "string",
+              "computed": true,
+              "description": "Volume type, for volumes of VMs and containers."
             }
           ],
           "computed": true,
           "description": "Returned by /nodes/{node}/storage/{storage}/content."
+        }
+      ]
+    },
+    {
+      "name": "pve_storage",
+      "kind": "resource",
+      "phase": 5,
+      "summary": "Cluster storage configuration (any backend: dir, nfs, cifs, zfs, lvm, ceph, pbs, …).",
+      "idAttrs": [
+        "storage"
+      ],
+      "create": {
+        "method": "POST",
+        "path": "/storage",
+        "params": [
+          "base",
+          "blocksize",
+          "bwlimit",
+          "comstar_hg",
+          "comstar_tg",
+          "content",
+          "content_dirs",
+          "create_base_path",
+          "create_subdirs",
+          "data_pool",
+          "datastore",
+          "disable",
+          "domain",
+          "encryption_key",
+          "export",
+          "fast_io_fail_tmo",
+          "fingerprint",
+          "format",
+          "fs_name",
+          "fuse",
+          "is_mountpoint",
+          "iscsiprovider",
+          "keyring",
+          "krbd",
+          "lio_tpg",
+          "managed_multipath",
+          "master_pubkey",
+          "max_protected_backups",
+          "mkdir",
+          "monhost",
+          "mountpoint",
+          "namespace",
+          "nocow",
+          "nodes",
+          "nowritecache",
+          "on_volume_remove",
+          "options",
+          "password",
+          "path",
+          "pool",
+          "port",
+          "portal",
+          "portals",
+          "preallocation",
+          "prune_backups",
+          "saferemove",
+          "saferemove_stepsize",
+          "saferemove_throughput",
+          "server",
+          "share",
+          "shared",
+          "skip_cert_verification",
+          "smbversion",
+          "snapshot_as_volume_chain",
+          "sparse",
+          "storage",
+          "subdir",
+          "subsysnqn",
+          "tagged_only",
+          "target",
+          "thinpool",
+          "type",
+          "username",
+          "vgname",
+          "zfs_base_path"
+        ],
+        "waitTask": true
+      },
+      "read": {
+        "method": "GET",
+        "path": "/storage/{storage}",
+        "params": [
+          "storage"
+        ]
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/storage/{storage}",
+        "params": [
+          "blocksize",
+          "bwlimit",
+          "comstar_hg",
+          "comstar_tg",
+          "content",
+          "content_dirs",
+          "create_base_path",
+          "create_subdirs",
+          "data_pool",
+          "delete",
+          "disable",
+          "domain",
+          "encryption_key",
+          "fast_io_fail_tmo",
+          "fingerprint",
+          "format",
+          "fs_name",
+          "fuse",
+          "is_mountpoint",
+          "keyring",
+          "krbd",
+          "lio_tpg",
+          "managed_multipath",
+          "master_pubkey",
+          "max_protected_backups",
+          "mkdir",
+          "monhost",
+          "mountpoint",
+          "namespace",
+          "nocow",
+          "nodes",
+          "nowritecache",
+          "on_volume_remove",
+          "options",
+          "password",
+          "pool",
+          "port",
+          "portals",
+          "preallocation",
+          "prune_backups",
+          "saferemove",
+          "saferemove_stepsize",
+          "saferemove_throughput",
+          "shared",
+          "skip_cert_verification",
+          "smbversion",
+          "snapshot_as_volume_chain",
+          "sparse",
+          "storage",
+          "subdir",
+          "tagged_only",
+          "type",
+          "username",
+          "zfs_base_path"
+        ],
+        "waitTask": true,
+        "deleteParam": true
+      },
+      "delete": {
+        "method": "DELETE",
+        "path": "/storage/{storage}",
+        "params": [
+          "storage"
+        ],
+        "waitTask": true
+      },
+      "attributes": [
+        {
+          "name": "storage",
+          "pathParam": "storage",
+          "type": "string",
+          "required": true,
+          "forceNew": true,
+          "description": "The storage identifier."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Storage type.",
+          "enum": [
+            "btrfs",
+            "cephfs",
+            "cifs",
+            "dir",
+            "esxi",
+            "iscsi",
+            "iscsidirect",
+            "lvm",
+            "lvmthin",
+            "nfs",
+            "nvmeof",
+            "pbs",
+            "rbd",
+            "zfs",
+            "zfspool"
+          ]
+        },
+        {
+          "name": "base",
+          "type": "string",
+          "optional": true,
+          "description": "Volume ID of the base volume (automatically activated). Only valid when `type` is `lvm`."
+        },
+        {
+          "name": "blocksize",
+          "type": "string",
+          "optional": true,
+          "description": "ZFS block size. Only valid when `type` is `zfs` or `zfspool`."
+        },
+        {
+          "name": "bwlimit",
+          "type": "string",
+          "optional": true,
+          "description": "Set I/O bandwidth limit for various operations (in KiB/s). Only valid when `type` is `cephfs` or `cifs` or `dir` or `iscsi` or `iscsidirect` or `lvm` or `lvmthin` or `nfs` or `nvmeof` or `rbd` or `zfs` or `zfspool`."
+        },
+        {
+          "name": "comstar_hg",
+          "type": "string",
+          "optional": true,
+          "description": "Host group for COMSTAR views. Only valid when `type` is `zfs`."
+        },
+        {
+          "name": "comstar_tg",
+          "type": "string",
+          "optional": true,
+          "description": "Target group for COMSTAR views. Only valid when `type` is `zfs`."
+        },
+        {
+          "name": "content",
+          "type": "set",
+          "elemType": "string",
+          "optional": true,
+          "description": "Allowed content types.\n\nNOTE: the value 'rootdir' is used for Containers, and value 'images' for VMs. A storage can instead be restricted to some of their volume types: 'vm-vol' for the disks of VMs, 'vm-state' for the saved states of VMs, and 'ct-vol' for the volumes of Containers.\n"
+        },
+        {
+          "name": "content_dirs",
+          "apiName": "content-dirs",
+          "type": "string",
+          "optional": true,
+          "description": "Overrides for default content type directories. Only valid when `type` is `cephfs` or `cifs` or `dir` or `nfs`."
+        },
+        {
+          "name": "create_base_path",
+          "apiName": "create-base-path",
+          "type": "bool",
+          "optional": true,
+          "description": "Create the base directory if it doesn't exist. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`."
+        },
+        {
+          "name": "create_subdirs",
+          "apiName": "create-subdirs",
+          "type": "bool",
+          "optional": true,
+          "description": "Populate the base directory with the default structure. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`."
+        },
+        {
+          "name": "data_pool",
+          "apiName": "data-pool",
+          "type": "string",
+          "optional": true,
+          "description": "Data pool name for erasure-coded images. Only valid when `type` is `rbd`."
+        },
+        {
+          "name": "datastore",
+          "type": "string",
+          "optional": true,
+          "description": "Proxmox Backup Server datastore name. Only valid when `type` is `pbs`."
+        },
+        {
+          "name": "delete",
+          "type": "string",
+          "optional": true,
+          "description": "A list of settings you want to delete."
+        },
+        {
+          "name": "disable",
+          "type": "bool",
+          "optional": true,
+          "description": "Flag to disable the storage."
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "optional": true,
+          "description": "The name of the user domain (workgroup) to use. Only valid when `type` is `cifs`."
+        },
+        {
+          "name": "encryption_key",
+          "apiName": "encryption-key",
+          "type": "string",
+          "optional": true,
+          "description": "Encryption key. Use 'autogen' to generate one automatically without passphrase. Only valid when `type` is `pbs`."
+        },
+        {
+          "name": "export",
+          "type": "string",
+          "optional": true,
+          "description": "Path exported by the NFS server (e.g., /srv/nfs). Only valid when `type` is `nfs`."
+        },
+        {
+          "name": "fast_io_fail_tmo",
+          "apiName": "fast-io-fail-tmo",
+          "type": "int64",
+          "optional": true,
+          "description": "Seconds before I/O through a reconnecting path fails. -1 disables this timeout; I/O can remain queued while paths reconnect. Only valid when `type` is `nvmeof`."
+        },
+        {
+          "name": "fingerprint",
+          "type": "string",
+          "optional": true,
+          "description": "Certificate SHA 256 fingerprint. Only valid when `type` is `pbs`."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "optional": true,
+          "description": "Default image format. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`.",
+          "enum": [
+            "raw",
+            "qcow2",
+            "subvol",
+            "vmdk"
+          ]
+        },
+        {
+          "name": "fs_name",
+          "apiName": "fs-name",
+          "type": "string",
+          "optional": true,
+          "description": "The name or identifier of the filesystem. Only valid when `type` is `cephfs`."
+        },
+        {
+          "name": "fuse",
+          "type": "bool",
+          "optional": true,
+          "description": "Mount the filesystem through FUSE. Only valid when `type` is `cephfs`."
+        },
+        {
+          "name": "is_mountpoint",
+          "type": "string",
+          "optional": true,
+          "description": "Assume the given path is an externally managed mountpoint and consider the storage offline if it is not mounted. Using a boolean (yes/no) value serves as a shortcut to using the target path in this field. Only valid when `type` is `btrfs` or `dir`."
+        },
+        {
+          "name": "iscsiprovider",
+          "type": "string",
+          "optional": true,
+          "description": "The iSCSI target implementation used on the remote machine. Only valid when `type` is `zfs`."
+        },
+        {
+          "name": "keyring",
+          "type": "string",
+          "optional": true,
+          "description": "Client keyring contents (for external clusters). Only valid when `type` is `cephfs` or `rbd`."
+        },
+        {
+          "name": "krbd",
+          "type": "bool",
+          "optional": true,
+          "description": "Always access rbd through krbd kernel module. Only valid when `type` is `rbd`."
+        },
+        {
+          "name": "lio_tpg",
+          "type": "string",
+          "optional": true,
+          "description": "Target portal group for Linux LIO targets. Only valid when `type` is `zfs`."
+        },
+        {
+          "name": "managed_multipath",
+          "apiName": "managed-multipath",
+          "type": "bool",
+          "optional": true,
+          "description": "Manage multipath access to the storage's LUNs and include them in the cluster-wide path-health monitoring. Only valid when `type` is `iscsi`."
+        },
+        {
+          "name": "master_pubkey",
+          "apiName": "master-pubkey",
+          "type": "string",
+          "optional": true,
+          "description": "Base64-encoded, PEM-formatted public RSA key. Used to encrypt a copy of the encryption-key which will be added to each encrypted backup. Only valid when `type` is `pbs`."
+        },
+        {
+          "name": "max_protected_backups",
+          "apiName": "max-protected-backups",
+          "type": "int64",
+          "optional": true,
+          "description": "Maximal number of protected backups per guest. Use '-1' for unlimited. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs` or `pbs`."
+        },
+        {
+          "name": "mkdir",
+          "type": "bool",
+          "optional": true,
+          "description": "Create the directory if it doesn't exist and populate it with default sub-dirs. NOTE: Deprecated, use the 'create-base-path' and 'create-subdirs' options instead. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`."
+        },
+        {
+          "name": "monhost",
+          "type": "string",
+          "optional": true,
+          "description": "IP addresses of monitors (for external clusters). Only valid when `type` is `cephfs` or `rbd`."
+        },
+        {
+          "name": "mountpoint",
+          "type": "string",
+          "optional": true,
+          "description": "Path to the directory where the storage is mounted. Only valid when `type` is `zfspool`."
+        },
+        {
+          "name": "namespace",
+          "type": "string",
+          "optional": true,
+          "description": "The namespace used for grouping, isolation, or partitioning purposes. Only valid when `type` is `pbs` or `rbd`."
+        },
+        {
+          "name": "nocow",
+          "type": "bool",
+          "optional": true,
+          "description": "Set the NOCOW flag on files. Disables data checksumming and causes data errors to be unrecoverable from while allowing direct I/O. Only use this if data does not need to be any more safe than on a single ext4 formatted disk with no underlying raid system. Only valid when `type` is `btrfs`."
+        },
+        {
+          "name": "nodes",
+          "type": "string",
+          "optional": true,
+          "description": "List of nodes for which the storage configuration applies."
+        },
+        {
+          "name": "nowritecache",
+          "type": "bool",
+          "optional": true,
+          "description": "Disable write caching on the iSCSI target. Only valid when `type` is `zfs`."
+        },
+        {
+          "name": "on_volume_remove",
+          "apiName": "on-volume-remove",
+          "type": "string",
+          "optional": true,
+          "description": "Optional actions when removing LVs. Only valid when `type` is `lvm`."
+        },
+        {
+          "name": "options",
+          "type": "string",
+          "optional": true,
+          "description": "Comma-separated list of mount options. See 'man nfs', 'man mount.cifs', or 'man mount.ceph' for more information. Only valid when `type` is `cephfs` or `cifs` or `nfs`."
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "optional": true,
+          "sensitive": true,
+          "description": "The password used for authentication. Only valid when `type` is `cifs` or `esxi` or `pbs`."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "optional": true,
+          "description": "Path of the storage in the local file system, for example its base directory or mount point. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs`."
+        },
+        {
+          "name": "pool",
+          "type": "string",
+          "optional": true,
+          "description": "Name of the pool that stores images. Only valid when `type` is `rbd` or `zfs` or `zfspool`."
+        },
+        {
+          "name": "port",
+          "type": "int64",
+          "optional": true,
+          "description": "Use this port to connect to the storage instead of the default one (for example, with PBS or ESXi). For NFS and CIFS, use the 'options' option to configure the port via the mount options. Only valid when `type` is `esxi` or `pbs`."
+        },
+        {
+          "name": "portal",
+          "type": "string",
+          "optional": true,
+          "description": "iSCSI portal (IP or hostname, optionally with port). Only valid when `type` is `iscsi` or `iscsidirect` or `zfs`."
+        },
+        {
+          "name": "portals",
+          "type": "string",
+          "optional": true,
+          "description": "TCP portals of the NVMe subsystem, as IPv4 or bracketed IPv6 addresses with an optional port (default 4420). Only valid when `type` is `nvmeof`."
+        },
+        {
+          "name": "preallocation",
+          "type": "string",
+          "optional": true,
+          "description": "Preallocation mode for raw and qcow2 images. Using 'metadata' on raw images results in preallocation=off. Only valid when `type` is `btrfs` or `cifs` or `dir` or `nfs`.",
+          "enum": [
+            "off",
+            "metadata",
+            "falloc",
+            "full"
+          ]
+        },
+        {
+          "name": "prune_backups",
+          "apiName": "prune-backups",
+          "type": "string",
+          "optional": true,
+          "description": "The retention options with shorter intervals are processed first with --keep-last being the very first one. Each option covers a specific period of time. We say that backups within this period are covered by this option. The next option does not take care of already covered backups and only considers older backups. Only valid when `type` is `btrfs` or `cephfs` or `cifs` or `dir` or `nfs` or `pbs`."
+        },
+        {
+          "name": "saferemove",
+          "type": "bool",
+          "optional": true,
+          "description": "Zero-out data when removing LVs. Only valid when `type` is `lvm`."
+        },
+        {
+          "name": "saferemove_stepsize",
+          "apiName": "saferemove-stepsize",
+          "type": "int64",
+          "optional": true,
+          "description": "Wipe step size in MiB. It will be capped to the maximum supported by the storage. Only valid when `type` is `lvm`.",
+          "enum": [
+            "1",
+            "2",
+            "4",
+            "8",
+            "16",
+            "32"
+          ]
+        },
+        {
+          "name": "saferemove_throughput",
+          "type": "string",
+          "optional": true,
+          "description": "Wipe throughput in bytes per second (optional suffix: k, m, or g). Only valid when `type` is `lvm`."
+        },
+        {
+          "name": "server",
+          "type": "string",
+          "optional": true,
+          "description": "IP address or hostname of the server. Only valid when `type` is `cifs` or `esxi` or `nfs` or `pbs`."
+        },
+        {
+          "name": "share",
+          "type": "string",
+          "optional": true,
+          "description": "The name of the share to use. Only valid when `type` is `cifs`."
+        },
+        {
+          "name": "shared",
+          "type": "bool",
+          "optional": true,
+          "description": "Indicate that this is a single storage with the same contents on all nodes (or all listed in the 'nodes' option). It will not make the contents of a local storage automatically accessible to other nodes, it just marks an already shared storage as such! Only valid when `type` is `btrfs` or `dir` or `esxi` or `lvm`."
+        },
+        {
+          "name": "skip_cert_verification",
+          "apiName": "skip-cert-verification",
+          "type": "bool",
+          "optional": true,
+          "description": "Disable TLS certificate verification, only enable on fully trusted networks! Only valid when `type` is `esxi`."
+        },
+        {
+          "name": "smbversion",
+          "type": "string",
+          "optional": true,
+          "description": "SMB protocol version. 'default' if not set, negotiates the highest SMB2+ version supported by both the client and server. Only valid when `type` is `cifs`.",
+          "enum": [
+            "default",
+            "2.0",
+            "2.1",
+            "3",
+            "3.0",
+            "3.11"
+          ]
+        },
+        {
+          "name": "snapshot_as_volume_chain",
+          "apiName": "snapshot-as-volume-chain",
+          "type": "bool",
+          "optional": true,
+          "description": "Enable support for creating storage-vendor agnostic snapshot through volume backing-chains. Only valid when `type` is `cifs` or `dir` or `lvm` or `nfs`."
+        },
+        {
+          "name": "sparse",
+          "type": "bool",
+          "optional": true,
+          "description": "Use sparse (thin-provisioned) volumes. Only valid when `type` is `zfs` or `zfspool`."
+        },
+        {
+          "name": "subdir",
+          "type": "string",
+          "optional": true,
+          "description": "Subdir to mount. Only valid when `type` is `cephfs` or `cifs`."
+        },
+        {
+          "name": "subsysnqn",
+          "type": "string",
+          "optional": true,
+          "description": "The NQN of the NVMe subsystem. Only valid when `type` is `nvmeof`."
+        },
+        {
+          "name": "tagged_only",
+          "type": "bool",
+          "optional": true,
+          "description": "Only list logical volumes tagged with 'pve-vm-ID'. Only valid when `type` is `lvm`."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "optional": true,
+          "description": "iSCSI target name (an iSCSI Qualified Name - IQN). Only valid when `type` is `iscsi` or `iscsidirect` or `zfs`."
+        },
+        {
+          "name": "thinpool",
+          "type": "string",
+          "optional": true,
+          "description": "Name of the LVM thin pool logical volume. Only valid when `type` is `lvmthin`."
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "optional": true,
+          "description": "The username for authentication. For RBD and CephFS, the Ceph client ID without the 'client.' prefix. Only valid when `type` is `cephfs` or `cifs` or `esxi` or `pbs` or `rbd`."
+        },
+        {
+          "name": "vgname",
+          "type": "string",
+          "optional": true,
+          "description": "LVM volume group name. Only valid when `type` is `lvm` or `lvmthin`."
+        },
+        {
+          "name": "zfs_base_path",
+          "apiName": "zfs-base-path",
+          "type": "string",
+          "optional": true,
+          "description": "Base path where to look for the created ZFS block devices. Set automatically during creation if not specified. Usually '/dev/zvol'. Only valid when `type` is `zfs`."
         }
       ]
     },
@@ -23520,6 +25832,196 @@
             }
           ],
           "computed": true
+        }
+      ]
+    },
+    {
+      "name": "pve_storage_plugins",
+      "kind": "data_source",
+      "phase": 5,
+      "summary": "Available storage plugins and their metadata; optionally one plugin by type.",
+      "idAttrs": [
+        "type"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/plugins",
+          "resultName": "index"
+        },
+        {
+          "method": "GET",
+          "path": "/plugins/storage",
+          "resultName": "storage_index"
+        },
+        {
+          "method": "GET",
+          "path": "/plugins/storage/plugin",
+          "params": [
+            "origin"
+          ],
+          "resultName": "plugins"
+        },
+        {
+          "method": "GET",
+          "path": "/plugins/storage/plugin/{type}",
+          "params": [
+            "type"
+          ],
+          "resultName": "plugin",
+          "skipIfMissingParam": true
+        }
+      ],
+      "attributes": [
+        {
+          "name": "index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "subdir",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /plugins."
+        },
+        {
+          "name": "origin",
+          "type": "string",
+          "optional": true,
+          "description": "Only list plugins of this origin.",
+          "enum": [
+            "builtin",
+            "custom"
+          ]
+        },
+        {
+          "name": "plugin",
+          "type": "object",
+          "attrs": [
+            {
+              "name": "content",
+              "type": "object",
+              "attrs": [
+                {
+                  "name": "default",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true,
+                  "description": "The content types enabled by default."
+                },
+                {
+                  "name": "supported",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true,
+                  "description": "The content types the plugin supports."
+                }
+              ],
+              "computed": true,
+              "description": "The content types of the plugin."
+            },
+            {
+              "name": "display_name",
+              "apiName": "display-name",
+              "type": "string",
+              "computed": true,
+              "description": "The name of the storage type, if the plugin provides one."
+            },
+            {
+              "name": "origin",
+              "type": "string",
+              "computed": true,
+              "description": "Whether the plugin is shipped with Proxmox VE ('builtin') or installed separately ('custom')."
+            },
+            {
+              "name": "schema",
+              "type": "object",
+              "computed": true
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "computed": true,
+              "description": "The storage type of the plugin."
+            }
+          ],
+          "computed": true
+        },
+        {
+          "name": "plugins",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "content",
+              "type": "object",
+              "attrs": [
+                {
+                  "name": "default",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true,
+                  "description": "The content types enabled by default."
+                },
+                {
+                  "name": "supported",
+                  "type": "list",
+                  "elemType": "string",
+                  "computed": true,
+                  "description": "The content types the plugin supports."
+                }
+              ],
+              "computed": true,
+              "description": "The content types of the plugin."
+            },
+            {
+              "name": "display_name",
+              "apiName": "display-name",
+              "type": "string",
+              "computed": true,
+              "description": "The name of the storage type, if the plugin provides one."
+            },
+            {
+              "name": "origin",
+              "type": "string",
+              "computed": true,
+              "description": "Whether the plugin is shipped with Proxmox VE ('builtin') or installed separately ('custom')."
+            },
+            {
+              "name": "schema",
+              "type": "object",
+              "computed": true
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "computed": true,
+              "description": "The storage type of the plugin."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /plugins/storage/plugin."
+        },
+        {
+          "name": "storage_index",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "subdir",
+              "type": "string",
+              "computed": true
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /plugins/storage."
+        },
+        {
+          "name": "type",
+          "pathParam": "type",
+          "type": "string",
+          "optional": true,
+          "description": "Plugin type to fetch in detail; the detail read is skipped when unset."
         }
       ]
     },
@@ -23982,6 +26484,61 @@
           ],
           "computed": true,
           "description": "Returned by /nodes/{node}/scan."
+        }
+      ]
+    },
+    {
+      "name": "pve_storage_scan_nvmeof",
+      "kind": "data_source",
+      "phase": 2,
+      "summary": "NVMe over TCP subsystems offered to a node by a discovery controller.",
+      "idAttrs": [
+        "node"
+      ],
+      "reads": [
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/scan/nvmeof",
+          "params": [
+            "node",
+            "portal"
+          ],
+          "resultName": "entries"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "node",
+          "pathParam": "node",
+          "type": "string",
+          "required": true,
+          "description": "The cluster node name."
+        },
+        {
+          "name": "portal",
+          "type": "string",
+          "required": true,
+          "description": "IPv4 or bracketed IPv6 discovery address with an optional port. Without a port, try 8009 then 4420."
+        },
+        {
+          "name": "entries",
+          "type": "list",
+          "elemAttrs": [
+            {
+              "name": "portals",
+              "type": "string",
+              "computed": true,
+              "description": "The discovered TCP portals, comma separated."
+            },
+            {
+              "name": "subsysnqn",
+              "type": "string",
+              "computed": true,
+              "description": "The subsystem NQN."
+            }
+          ],
+          "computed": true,
+          "description": "Returned by /nodes/{node}/scan/nvmeof."
         }
       ]
     },
@@ -24560,6 +27117,141 @@
     },
     {
       "name": "pve_user",
+      "kind": "resource",
+      "phase": 7,
+      "summary": "API user with realm, groups, TFA settings, and account expiry.",
+      "idAttrs": [
+        "userid"
+      ],
+      "create": {
+        "method": "POST",
+        "path": "/access/users",
+        "params": [
+          "comment",
+          "email",
+          "enable",
+          "expire",
+          "firstname",
+          "groups",
+          "keys",
+          "lastname",
+          "password",
+          "userid"
+        ],
+        "waitTask": true
+      },
+      "read": {
+        "method": "GET",
+        "path": "/access/users/{userid}",
+        "params": [
+          "userid"
+        ]
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/access/users/{userid}",
+        "params": [
+          "append",
+          "comment",
+          "email",
+          "enable",
+          "expire",
+          "firstname",
+          "groups",
+          "keys",
+          "lastname",
+          "userid"
+        ],
+        "waitTask": true
+      },
+      "delete": {
+        "method": "DELETE",
+        "path": "/access/users/{userid}",
+        "params": [
+          "userid"
+        ],
+        "waitTask": true
+      },
+      "attributes": [
+        {
+          "name": "userid",
+          "pathParam": "userid",
+          "type": "string",
+          "required": true,
+          "forceNew": true,
+          "description": "Full User ID, in the `name@realm` format."
+        },
+        {
+          "name": "append",
+          "type": "bool",
+          "optional": true,
+          "description": "<boolean>"
+        },
+        {
+          "name": "comment",
+          "type": "string",
+          "optional": true,
+          "description": "<string>"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "optional": true,
+          "description": "<string>"
+        },
+        {
+          "name": "enable",
+          "type": "bool",
+          "optional": true,
+          "description": "Enable the account (default). You can set this to '0' to disable the account",
+          "default": 1
+        },
+        {
+          "name": "expire",
+          "type": "int64",
+          "optional": true,
+          "description": "Account expiration date (seconds since epoch). '0' means no expiration date."
+        },
+        {
+          "name": "firstname",
+          "type": "string",
+          "optional": true,
+          "description": "<string>"
+        },
+        {
+          "name": "groups",
+          "type": "string",
+          "optional": true,
+          "description": "<string>"
+        },
+        {
+          "name": "keys",
+          "type": "string",
+          "optional": true,
+          "description": "Keys for two factor auth (yubico)."
+        },
+        {
+          "name": "lastname",
+          "type": "string",
+          "optional": true,
+          "description": "<string>"
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "optional": true,
+          "sensitive": true,
+          "description": "Initial password."
+        },
+        {
+          "name": "tokens",
+          "type": "object",
+          "computed": true
+        }
+      ]
+    },
+    {
+      "name": "pve_user",
       "kind": "data_source",
       "phase": 7,
       "summary": "One API user's configuration.",
@@ -24719,141 +27411,6 @@
               "computed": true
             }
           ],
-          "computed": true
-        }
-      ]
-    },
-    {
-      "name": "pve_user",
-      "kind": "resource",
-      "phase": 7,
-      "summary": "API user with realm, groups, TFA settings, and account expiry.",
-      "idAttrs": [
-        "userid"
-      ],
-      "create": {
-        "method": "POST",
-        "path": "/access/users",
-        "params": [
-          "comment",
-          "email",
-          "enable",
-          "expire",
-          "firstname",
-          "groups",
-          "keys",
-          "lastname",
-          "password",
-          "userid"
-        ],
-        "waitTask": true
-      },
-      "read": {
-        "method": "GET",
-        "path": "/access/users/{userid}",
-        "params": [
-          "userid"
-        ]
-      },
-      "update": {
-        "method": "PUT",
-        "path": "/access/users/{userid}",
-        "params": [
-          "append",
-          "comment",
-          "email",
-          "enable",
-          "expire",
-          "firstname",
-          "groups",
-          "keys",
-          "lastname",
-          "userid"
-        ],
-        "waitTask": true
-      },
-      "delete": {
-        "method": "DELETE",
-        "path": "/access/users/{userid}",
-        "params": [
-          "userid"
-        ],
-        "waitTask": true
-      },
-      "attributes": [
-        {
-          "name": "userid",
-          "pathParam": "userid",
-          "type": "string",
-          "required": true,
-          "forceNew": true,
-          "description": "Full User ID, in the `name@realm` format."
-        },
-        {
-          "name": "append",
-          "type": "bool",
-          "optional": true,
-          "description": "<boolean>"
-        },
-        {
-          "name": "comment",
-          "type": "string",
-          "optional": true,
-          "description": "<string>"
-        },
-        {
-          "name": "email",
-          "type": "string",
-          "optional": true,
-          "description": "<string>"
-        },
-        {
-          "name": "enable",
-          "type": "bool",
-          "optional": true,
-          "description": "Enable the account (default). You can set this to '0' to disable the account",
-          "default": 1
-        },
-        {
-          "name": "expire",
-          "type": "int64",
-          "optional": true,
-          "description": "Account expiration date (seconds since epoch). '0' means no expiration date."
-        },
-        {
-          "name": "firstname",
-          "type": "string",
-          "optional": true,
-          "description": "<string>"
-        },
-        {
-          "name": "groups",
-          "type": "string",
-          "optional": true,
-          "description": "<string>"
-        },
-        {
-          "name": "keys",
-          "type": "string",
-          "optional": true,
-          "description": "Keys for two factor auth (yubico)."
-        },
-        {
-          "name": "lastname",
-          "type": "string",
-          "optional": true,
-          "description": "<string>"
-        },
-        {
-          "name": "password",
-          "type": "string",
-          "optional": true,
-          "sensitive": true,
-          "description": "Initial password."
-        },
-        {
-          "name": "tokens",
-          "type": "object",
           "computed": true
         }
       ]
@@ -25082,6 +27639,42 @@
             "vmid"
           ],
           "resultName": "agent_memory_block_info"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/qemu/{vmid}/agent/get-cpustats",
+          "params": [
+            "node",
+            "vmid"
+          ],
+          "resultName": "agent_cpustats"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/qemu/{vmid}/agent/get-disks",
+          "params": [
+            "node",
+            "vmid"
+          ],
+          "resultName": "agent_disks"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/qemu/{vmid}/agent/get-diskstats",
+          "params": [
+            "node",
+            "vmid"
+          ],
+          "resultName": "agent_diskstats"
+        },
+        {
+          "method": "GET",
+          "path": "/nodes/{node}/qemu/{vmid}/agent/get-load",
+          "params": [
+            "node",
+            "vmid"
+          ],
+          "resultName": "agent_load"
         }
       ],
       "attributes": [
@@ -25117,6 +27710,21 @@
           "description": "Raw JSON payload returned by /nodes/{node}/qemu/{vmid}/agent (the API schema does not describe its shape)."
         },
         {
+          "name": "agent_cpustats",
+          "type": "object",
+          "computed": true
+        },
+        {
+          "name": "agent_disks",
+          "type": "object",
+          "computed": true
+        },
+        {
+          "name": "agent_diskstats",
+          "type": "object",
+          "computed": true
+        },
+        {
           "name": "agent_fsinfo",
           "type": "object",
           "computed": true
@@ -25133,6 +27741,11 @@
         },
         {
           "name": "agent_interfaces",
+          "type": "object",
+          "computed": true
+        },
+        {
+          "name": "agent_load",
           "type": "object",
           "computed": true
         },
@@ -25958,6 +28571,12 @@
               "description": "Determines if the guest is a template."
             },
             {
+              "name": "uid",
+              "type": "string",
+              "computed": true,
+              "description": "Random identifier of the guest, kept across restores and migrations and independent of the VMID."
+            },
+            {
               "name": "uptime",
               "type": "int64",
               "computed": true,
@@ -25998,7 +28617,8 @@
               "name": "nodes",
               "type": "list",
               "elemType": "string",
-              "computed": true
+              "computed": true,
+              "description": "Nodes on which the storages of the VM are available, for 'clone' and 'copy' only those that keep the guest identity."
             }
           ],
           "computed": true
@@ -26078,6 +28698,7 @@
           "acpi",
           "affinity",
           "agent",
+          "allow_identity_mismatch",
           "allow_ksm",
           "amd_sev",
           "arch",
@@ -26320,6 +28941,14 @@
           "type": "string",
           "optional": true,
           "description": "Enable/disable communication with the QEMU Guest Agent and its properties."
+        },
+        {
+          "name": "allow_identity_mismatch",
+          "apiName": "allow-identity-mismatch",
+          "type": "bool",
+          "optional": true,
+          "description": "Allow overwriting an existing guest with a backup of another guest, as detected by a different 'uid' in 'meta'. The guest then keeps its own uid. Not needed to restore a backup again over a guest that an unfinished restore of that backup left behind.",
+          "default": 0
         },
         {
           "name": "allow_ksm",
@@ -26819,6 +29448,7 @@
             "backup",
             "clone",
             "create",
+            "import",
             "migrate",
             "rollback",
             "snapshot",
@@ -27236,7 +29866,7 @@
           "name": "unique",
           "type": "bool",
           "optional": true,
-          "description": "Assign a unique random ethernet address."
+          "description": "Assign a unique random ethernet address and do not adopt the guest uid of the backup."
         },
         {
           "name": "vcpus",
@@ -28253,6 +30883,7 @@
           "migration_type",
           "node",
           "online",
+          "skip_config_check",
           "target",
           "targetstorage",
           "vmid",
@@ -28318,6 +30949,14 @@
           "type": "bool",
           "optional": true,
           "description": "Use online/live migration if VM is running. Ignored if VM is stopped."
+        },
+        {
+          "name": "skip_config_check",
+          "apiName": "skip-config-check",
+          "type": "bool",
+          "optional": true,
+          "description": "For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped configuration options if the target is too old to parse them.",
+          "default": 0
         },
         {
           "name": "targetstorage",
@@ -28399,6 +31038,7 @@
         "method": "POST",
         "path": "/nodes/{node}/qemu/{vmid}/remote_migrate",
         "params": [
+          "allow_new_uid",
           "bwlimit",
           "delete",
           "node",
@@ -28448,6 +31088,14 @@
           "required": true,
           "forceNew": true,
           "description": "The (unique) ID of the VM."
+        },
+        {
+          "name": "allow_new_uid",
+          "apiName": "allow-new-uid",
+          "type": "bool",
+          "optional": true,
+          "description": "Allow the migration if another guest in the target cluster already has the uid of this guest. The migrated guest then gets a new uid.",
+          "default": 0
         },
         {
           "name": "bwlimit",
@@ -28538,6 +31186,7 @@
           "nocheck",
           "node",
           "skiplock",
+          "sync_time_on_resume",
           "vmid"
         ],
         "waitTask": true
@@ -28570,6 +31219,13 @@
           "type": "bool",
           "optional": true,
           "description": "Ignore locks - only root is allowed to use this option."
+        },
+        {
+          "name": "sync_time_on_resume",
+          "apiName": "sync-time-on-resume",
+          "type": "bool",
+          "optional": true,
+          "description": "Override the 'sync-time-on-resume' setting from the VM's guest agent (QGA) config for this resume only. Controls whether the guest's clock is synchronized after resuming the VM."
         }
       ]
     },
@@ -28759,6 +31415,7 @@
           "node",
           "snapname",
           "start",
+          "sync_time_on_resume",
           "vmid"
         ],
         "waitTask": true
@@ -28794,6 +31451,13 @@
           "optional": true,
           "description": "Whether the VM should get started after rolling back successfully. (Note: VMs will be automatically started if the snapshot includes RAM.)",
           "default": 0
+        },
+        {
+          "name": "sync_time_on_resume",
+          "apiName": "sync-time-on-resume",
+          "type": "bool",
+          "optional": true,
+          "description": "Override the 'sync-time-on-resume' setting from the VM's guest agent (QGA) config for this rollback only. Controls whether the guest's clock is synchronized after the RAM state is restored."
         }
       ]
     },
@@ -28819,6 +31483,7 @@
           "node",
           "skiplock",
           "stateuri",
+          "sync_time_on_resume",
           "targetstorage",
           "timeout",
           "vmid",
@@ -28896,6 +31561,13 @@
           "type": "string",
           "optional": true,
           "description": "Some command save/restore state from this location."
+        },
+        {
+          "name": "sync_time_on_resume",
+          "apiName": "sync-time-on-resume",
+          "type": "bool",
+          "optional": true,
+          "description": "Override the 'sync-time-on-resume' setting from the VM's guest agent (QGA) config for this start only. Controls whether the guest's clock is synchronized when starting a hibernated VM. No effect on a regular start."
         },
         {
           "name": "targetstorage",
@@ -29276,14 +31948,14 @@
               "apiName": "notes-template",
               "type": "string",
               "computed": true,
-              "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
+              "description": "Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, {{uid}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\\n' and '\\\\' respectively."
             },
             {
               "name": "notification_mode",
               "apiName": "notification-mode",
               "type": "string",
               "computed": true,
-              "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not."
+              "description": "Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not. If set to 'none', no notification will be sent."
             },
             {
               "name": "pbs_change_detection_mode",

@@ -27,9 +27,9 @@ resource "pve_sdn_dns" "example" {
 ### Required
 
 - `dns` (String) The SDN dns object identifier.
-- `key` (String, Sensitive) <string>
+- `key` (String, Sensitive)
 - `type` (String) Plugin type. One of: `powerdns`.
-- `url` (String) <string>
+- `url` (String)
 
 ### Optional
 

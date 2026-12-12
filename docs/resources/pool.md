@@ -29,7 +29,8 @@ resource "pve_pool" "example" {
 
 - `allow_move` (Boolean) Allow adding a guest even if already in another pool. The guest will be removed from its current pool and added to this one. (default: 0)
 - `comment` (String) <string>
-- `delete` (Boolean) Remove the passed VMIDs and/or storage IDs instead of adding them. (default: 0)
+- `delete` (Boolean) Remove the passed VMIDs, storage IDs and/or network resources instead of adding them. (default: 0)
+- `network` (String) List of network resources to add or remove from this pool. 'vnet/<zone>/<vnet>' allows network devices on the VNet without VLAN tag or trunks, a trailing '/<tag>' allows that VLAN tag, and '/*' allows the VNet with or without any VLAN tag. This only controls the network device configuration, a device without VLAN tag can still carry tagged guest traffic on a VLAN-aware VNet.
 - `storage` (String) List of storage IDs to add or remove from this pool.
 - `vms` (String) List of guest VMIDs to add or remove from this pool.
 
@@ -44,7 +45,10 @@ resource "pve_pool" "example" {
 Read-Only:
 
 - `api_id` (String)
+- `network` (String) The network resource as passed to the 'network' parameter (only for network members).
+- `network_type` (String) Type of the network resource (only for network members).
 - `node` (String)
 - `storage` (String)
+- `text` (String) Human-readable description (only for network members).
 - `type` (String)
 - `vmid` (Number)

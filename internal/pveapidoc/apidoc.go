@@ -205,6 +205,13 @@ func parseMethod(httpMethod string, info map[string]any) (*Method, error) {
 			return nil, err
 		}
 		all = append(all, parsed...)
+		if _, ok := params["oneOf"]; ok {
+			parsed, err := parseOneOf(params)
+			if err != nil {
+				return nil, err
+			}
+			all = append(all, parsed...)
+		}
 		parts, _ := params["allOf"].([]any)
 		for _, raw := range parts {
 			part, ok := raw.(map[string]any)

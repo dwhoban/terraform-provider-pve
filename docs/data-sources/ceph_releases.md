@@ -36,7 +36,7 @@ data "pve_ceph_releases" "example" {
 Read-Only:
 
 - `available` (Boolean) Whether this release can be installed on this node, that is, it has packages for the node's architecture and current Proxmox VE release.
-- `is_default` (Boolean) Whether this is the release recommended for new installations.
+- `is_default` (Boolean) Whether this release gets installed on this node if none is chosen, that is, the newest release running on other cluster nodes, or else the default for new installations.
 - `release` (String) The Ceph release code name, for example 'squid'.
 - `unsupported` (Boolean) Whether this release is not (yet) supported for production use.
 - `version` (String) The Ceph release major version, for example '19.2'.

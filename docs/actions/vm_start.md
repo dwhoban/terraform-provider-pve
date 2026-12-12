@@ -50,6 +50,7 @@ resource "terraform_data" "trigger" {
 - `nets_host_mtu` (String) Used for migration compat. List of VirtIO network devices and their effective host_mtu setting according to the QEMU object model on the source side of the migration. A value of 0 means that the host_mtu parameter is to be avoided for the corresponding device.
 - `skiplock` (Boolean) Ignore locks - only root is allowed to use this option.
 - `stateuri` (String) Some command save/restore state from this location.
+- `sync_time_on_resume` (Boolean) Override the 'sync-time-on-resume' setting from the VM's guest agent (QGA) config for this start only. Controls whether the guest's clock is synchronized when starting a hibernated VM. No effect on a regular start.
 - `targetstorage` (String) Mapping from source to target storages. Providing only a single storage ID maps all source storages to that storage. Providing the special value '1' will map each source storage to itself.
 - `timeout` (Number) Wait maximal timeout seconds. (default: max(30, vm memory in GiB))
 - `with_conntrack_state` (Boolean) Whether to migrate conntrack entries for running VMs. (default: 0)

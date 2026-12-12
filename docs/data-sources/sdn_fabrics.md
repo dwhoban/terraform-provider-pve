@@ -44,11 +44,31 @@ Read-Only:
 - `hello_interval` (Number) The hello_interval property for Openfabric
 - `ip6_prefix` (String) The IP prefix for Node IPs
 - `ip_prefix` (String) The IP prefix for Node IPs
-- `lock_token` (String) the token for unlocking the global SDN configuration
+- `pending` (Attributes) Changes that are not applied yet, 'deleted' for removed values. A new entry has all its values here. (see [below for nested schema](#nestedatt--fabrics--pending))
 - `persistent_keepalive` (Number) A seconds interval, between 1 and 65535 inclusive, of how often to send an authenticated empty packet to the peer for the purpose of keeping a stateful firewall or NAT mapping valid persistently. For example, if the interface very rarely sends traffic, but it might at anytime receive traffic from another node, and it is behind NAT, the interface might benefit from having a persistent keepalive interval of 25 seconds. If unset or set to 0, it is turned off
 - `protocol` (String) Type of configuration entry in an SDN Fabric section config
 - `redistribute` (List of String)
 - `route_filter` (String) A prefix list that should be used for filtering routes that are to be installed into the kernel routing table
+- `state` (String) State of the SDN configuration object.
+- `zone` (String) Simple zone whose VRF contains this fabric.
+
+<a id="nestedatt--fabrics--pending"></a>
+### Nested Schema for `fabrics.pending`
+
+Read-Only:
+
+- `api_id` (String) Identifier for SDN fabrics
+- `area` (String) OSPF area. Either a IPv4 address or a 32-bit number. Gets validated in rust.
+- `csnp_interval` (Number) The csnp_interval property for Openfabric
+- `hello_interval` (Number) The hello_interval property for Openfabric
+- `ip6_prefix` (String) The IP prefix for Node IPs
+- `ip_prefix` (String) The IP prefix for Node IPs
+- `persistent_keepalive` (Number) A seconds interval, between 1 and 65535 inclusive, of how often to send an authenticated empty packet to the peer for the purpose of keeping a stateful firewall or NAT mapping valid persistently. For example, if the interface very rarely sends traffic, but it might at anytime receive traffic from another node, and it is behind NAT, the interface might benefit from having a persistent keepalive interval of 25 seconds. If unset or set to 0, it is turned off
+- `protocol` (String) Type of configuration entry in an SDN Fabric section config
+- `redistribute` (List of String)
+- `route_filter` (String) A prefix list that should be used for filtering routes that are to be installed into the kernel routing table
+- `zone` (String) Simple zone whose VRF contains this fabric.
+
 
 
 <a id="nestedatt--index"></a>
@@ -71,7 +91,25 @@ Read-Only:
 - `interfaces` (List of String)
 - `ip` (String) IPv4 address for this node
 - `ip6` (String) IPv6 address for this node
-- `lock_token` (String) the token for unlocking the global SDN configuration
+- `node_id` (String) Identifier for nodes in an SDN fabric
+- `peers` (List of String)
+- `pending` (Attributes) Changes that are not applied yet, 'deleted' for removed values. A new entry has all its values here. (see [below for nested schema](#nestedatt--nodes--pending))
+- `protocol` (String) Type of configuration entry in an SDN Fabric section config
+- `public_key` (String) The public key for the external node.
+- `role` (String) The role of this node in the WireGuard fabric.
+- `state` (String) State of the SDN configuration object.
+
+<a id="nestedatt--nodes--pending"></a>
+### Nested Schema for `nodes.pending`
+
+Read-Only:
+
+- `allowed_ips` (List of String) A list of IPs that are routable via this node in the WireGuard fabric.
+- `endpoint` (String) The endpoint used for connecting to this node.
+- `fabric_id` (String) Identifier for SDN fabrics
+- `interfaces` (List of String)
+- `ip` (String) IPv4 address for this node
+- `ip6` (String) IPv6 address for this node
 - `node_id` (String) Identifier for nodes in an SDN fabric
 - `peers` (List of String)
 - `protocol` (String) Type of configuration entry in an SDN Fabric section config

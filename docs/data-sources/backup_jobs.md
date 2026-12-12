@@ -52,8 +52,8 @@ Read-Only:
 - `mode` (String) Backup mode.
 - `next_run` (Number) UNIX timestamp when this backup job will be executed next
 - `node` (String) Only run if executed on this node.
-- `notes_template` (String) Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\n' and '\\' respectively.
-- `notification_mode` (String) Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not.
+- `notes_template` (String) Template string for generating notes for the backup(s). It can contain variables which will be replaced by their values. Currently supported are {{cluster}}, {{guestname}}, {{node}}, {{uid}}, and {{vmid}}, but more might be added in the future. Needs to be a single line, newline and backslash need to be escaped as '\n' and '\\' respectively.
+- `notification_mode` (String) Determine which notification system to use. If set to 'legacy-sendmail', vzdump will consider the mailto/mailnotification parameters and send emails to the specified address(es) via the 'sendmail' command. If set to 'notification-system', a notification will be sent via PVE's notification system, and the mailto and mailnotification will be ignored. If set to 'auto' (default setting), an email will be sent if mailto is set, and the notification system will be used if not. If set to 'none', no notification will be sent.
 - `pbs_change_detection_mode` (String) PBS mode used to detect file changes and switch encoding format for container backups.
 - `performance` (Attributes) Other performance-related settings. (see [below for nested schema](#nestedatt--backup_jobs--performance))
 - `pigz` (Number) Use pigz instead of gzip when N>0. N=1 uses half of cores, N>1 uses N as thread count.
@@ -97,12 +97,12 @@ Read-Only:
 Read-Only:
 
 - `keep_all` (Boolean) Keep all backups. Conflicts with the other options when true.
-- `keep_daily` (Number) Keep backups for the last <N> different days. If there is morethan one backup for a single day, only the latest one is kept.
-- `keep_hourly` (Number) Keep backups for the last <N> different hours. If there is morethan one backup for a single hour, only the latest one is kept.
+- `keep_daily` (Number) Keep backups for the last <N> different days. If there is more than one backup for a single day, only the latest one is kept.
+- `keep_hourly` (Number) Keep backups for the last <N> different hours. If there is more than one backup for a single hour, only the latest one is kept.
 - `keep_last` (Number) Keep the last <N> backups.
-- `keep_monthly` (Number) Keep backups for the last <N> different months. If there is morethan one backup for a single month, only the latest one is kept.
-- `keep_weekly` (Number) Keep backups for the last <N> different weeks. If there is morethan one backup for a single week, only the latest one is kept.
-- `keep_yearly` (Number) Keep backups for the last <N> different years. If there is morethan one backup for a single year, only the latest one is kept.
+- `keep_monthly` (Number) Keep backups for the last <N> different months. If there is more than one backup for a single month, only the latest one is kept.
+- `keep_weekly` (Number) Keep backups for the last <N> different weeks. If there is more than one backup for a single week, only the latest one is kept.
+- `keep_yearly` (Number) Keep backups for the last <N> different years. If there is more than one backup for a single year, only the latest one is kept.
 
 
 

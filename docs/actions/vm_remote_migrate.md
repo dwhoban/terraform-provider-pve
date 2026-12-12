@@ -48,6 +48,7 @@ resource "terraform_data" "trigger" {
 
 ### Optional
 
+- `allow_new_uid` (Boolean) Allow the migration if another guest in the target cluster already has the uid of this guest. The migrated guest then gets a new uid. (default: 0)
 - `bwlimit` (Number) Override I/O bandwidth limit (in KiB/s). (default: migrate limit from datacenter or storage config)
 - `delete` (Boolean) Delete the original VM and related data after successful migration. By default the original VM is kept on the source cluster in a stopped state. (default: 0)
 - `online` (Boolean) Use online/live migration if VM is running. Ignored if VM is stopped.

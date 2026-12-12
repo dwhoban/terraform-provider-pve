@@ -23,7 +23,7 @@ resource "pve_cluster_options" "example" {
 ### Optional
 
 - `bwlimit` (String) Set I/O bandwidth limit for various operations (in KiB/s).
-- `consent_text` (String) Consent text that is displayed before logging in.
+- `consent_text` (String) Consent text that is displayed before logging in. Needs to be base64 encoded.
 - `console` (String) Select the default Console viewer. You can either use the builtin java applet (VNC; deprecated and maps to html5), an external virt-viewer comtatible application (SPICE), an HTML5 based vnc viewer (noVNC), or an HTML5 based console client (xtermjs). If the selected viewer is not available (e.g. SPICE not activated for the VM), the fallback is noVNC. One of: `applet`, `vv`, `html5`, `xtermjs`.
 - `crs` (String) Cluster resource scheduling settings.
 - `delete` (String) A list of settings you want to delete.
@@ -46,6 +46,7 @@ WARNING: 'hardware' and 'both' are EXPERIMENTAL & WIP (default: watchdog) One of
 - `registered_tags` (String) A list of tags that require a `Sys.Modify` on '/' to set and delete. Tags set here that are also in 'user-tag-access' also require `Sys.Modify`.
 - `replication` (String) For cluster wide replication settings.
 - `tag_style` (String) Tag style options.
+- `token_policy` (String) Cluster-wide policy for creating and updating API tokens, for example to enforce an expiration date or privilege separation.
 - `u2f` (String) u2f
 - `user_tag_access` (String) Privilege options for user-settable tags
 - `webauthn` (String) webauthn configuration

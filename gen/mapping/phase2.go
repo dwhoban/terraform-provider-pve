@@ -124,6 +124,11 @@ var Phase2 = []Type{
 		Reads:   []*Endpoint{{Path: "/nodes/{node}/scan/pbs", ResultName: "entries"}},
 	},
 	{
+		Type: "pve_storage_scan_nvmeof", Kind: "data_source", Phase: 2,
+		Summary: "NVMe over TCP subsystems offered to a node by a discovery controller.",
+		Reads:   []*Endpoint{{Path: "/nodes/{node}/scan/nvmeof", ResultName: "entries"}},
+	},
+	{
 		Type: "pve_appliance_templates", Kind: "data_source", Phase: 2,
 		Summary: "Turnkey appliance templates available on a node.",
 		Reads:   []*Endpoint{{Path: "/nodes/{node}/aplinfo", ResultName: "templates"}},

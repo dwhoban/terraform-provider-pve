@@ -44,7 +44,7 @@ resource "pve_firewall_options" "example" {
 - `nf_conntrack_max` (Number) Maximum number of tracked connections. (default: 262144)
 - `nf_conntrack_tcp_timeout_established` (Number) Conntrack established timeout. (default: 432000)
 - `nf_conntrack_tcp_timeout_syn_recv` (Number) Conntrack syn recv timeout. (default: 60)
-- `nftables` (Boolean) Enable nftables based firewall (tech preview) (default: 0)
+- `nftables` (Boolean) Enable nftables based firewall. (default: 0)
 - `node` (String) The cluster node name.
 - `nosmurfs` (Boolean) Enable SMURFS filter.
 - `policy_forward` (String) Forward policy. One of: `ACCEPT`, `DROP`.

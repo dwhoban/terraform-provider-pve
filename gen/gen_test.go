@@ -49,19 +49,19 @@ func TestAuditStructure(t *testing.T) {
 }
 
 // TestPhaseAssignmentsMatchSchema pins the Appendix A extraction against
-// the parsed schema: exactly 449 families, 388 phased, 61 OOS (the 12
+// the parsed schema: exactly 481 families, 417 phased, 64 OOS (the 12
 // imperative guest-agent families were moved from phase 3 to OOS to match
 // the roadmap's out-of-scope table).
 func TestPhaseAssignmentsMatchSchema(t *testing.T) {
 	doc := parsedDoc(t)
-	if len(doc.Families) != 449 {
-		t.Fatalf("families = %d, want 449", len(doc.Families))
+	if len(doc.Families) != 481 {
+		t.Fatalf("families = %d, want 481", len(doc.Families))
 	}
-	if len(mapping.FamilyPhases) != 388 {
-		t.Errorf("FamilyPhases = %d entries, want 388", len(mapping.FamilyPhases))
+	if len(mapping.FamilyPhases) != 417 {
+		t.Errorf("FamilyPhases = %d entries, want 417", len(mapping.FamilyPhases))
 	}
-	if len(mapping.FamilyOOS) != 61 {
-		t.Errorf("FamilyOOS = %d entries, want 61", len(mapping.FamilyOOS))
+	if len(mapping.FamilyOOS) != 64 {
+		t.Errorf("FamilyOOS = %d entries, want 64", len(mapping.FamilyOOS))
 	}
 	for _, fam := range doc.Families {
 		n := fam.NormalizedPath()
