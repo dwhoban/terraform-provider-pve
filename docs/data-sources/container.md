@@ -68,8 +68,9 @@ NOTE: If the computer has 2 CPUs, it has a total of '2' CPU time. Value '0' indi
 - `lock` (String) Lock/unlock the container.
 - `lxc` (List of String) Array of lxc low-level configurations ([[key1, value1], [key2, value2] ...]).
 - `memory` (Number) Amount of RAM for the container in MB.
+- `meta` (String) Read-only meta-information about this container, for example its creation time.
 - `mp_n_` (String) Use volume as container mount point. Use the special syntax STORAGE_ID:SIZE_IN_GiB to allocate a new volume.
-- `nameserver` (String) Sets DNS server IP address for a container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver.
+- `nameserver` (String) Comma-separated list of IP addresses. Sets the addresses of the DNS servers of the container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver.
 - `net_n_` (String) Specifies network interfaces for the container.
 - `onboot` (Boolean) Specifies whether a container will be started during system bootup.
 - `ostype` (String) OS type. This is used to setup configuration inside the container, and corresponds to lxc setup scripts in /usr/share/lxc/config/<ostype>.common.conf. Value 'unmanaged' can be used to skip and OS specific setup.
@@ -113,6 +114,7 @@ Read-Only:
 - `status` (String) LXC Container status.
 - `tags` (String) The current configured tags, if any.
 - `template` (Boolean) Determines if the guest is a template.
+- `uid` (String) Random identifier of the guest, kept across restores and migrations and independent of the VMID.
 - `uptime` (Number) Uptime in seconds.
 - `vmid` (Number) The (unique) ID of the VM.
 
@@ -127,6 +129,7 @@ Read-Only:
 Read-Only:
 
 - `hasfeature` (Boolean)
+- `nodes` (List of String) Nodes that pass the guest identity check for a clone. The storages of the container are not checked. Not set for 'snapshot'.
 
 
 <a id="nestedatt--interfaces"></a>

@@ -38,10 +38,14 @@ data "pve_vm" "example" {
 ### Read-Only
 
 - `agent` (String) Raw JSON payload returned by /nodes/{node}/qemu/{vmid}/agent (the API schema does not describe its shape).
+- `agent_cpustats` (Attributes) (see [below for nested schema](#nestedatt--agent_cpustats))
+- `agent_disks` (Attributes) (see [below for nested schema](#nestedatt--agent_disks))
+- `agent_diskstats` (Attributes) (see [below for nested schema](#nestedatt--agent_diskstats))
 - `agent_fsinfo` (Attributes) (see [below for nested schema](#nestedatt--agent_fsinfo))
 - `agent_host_name` (Attributes) (see [below for nested schema](#nestedatt--agent_host_name))
 - `agent_info` (Attributes) (see [below for nested schema](#nestedatt--agent_info))
 - `agent_interfaces` (Attributes) (see [below for nested schema](#nestedatt--agent_interfaces))
+- `agent_load` (Attributes) (see [below for nested schema](#nestedatt--agent_load))
 - `agent_memory_block_info` (Attributes) (see [below for nested schema](#nestedatt--agent_memory_block_info))
 - `agent_memory_blocks` (Attributes) (see [below for nested schema](#nestedatt--agent_memory_blocks))
 - `agent_osinfo` (Attributes) (see [below for nested schema](#nestedatt--agent_osinfo))
@@ -59,6 +63,18 @@ data "pve_vm" "example" {
 - `pending` (Attributes List) Returned by /nodes/{node}/qemu/{vmid}/pending. (see [below for nested schema](#nestedatt--pending))
 - `status` (Attributes List) Returned by /nodes/{node}/qemu/{vmid}/status. (see [below for nested schema](#nestedatt--status))
 
+<a id="nestedatt--agent_cpustats"></a>
+### Nested Schema for `agent_cpustats`
+
+
+<a id="nestedatt--agent_disks"></a>
+### Nested Schema for `agent_disks`
+
+
+<a id="nestedatt--agent_diskstats"></a>
+### Nested Schema for `agent_diskstats`
+
+
 <a id="nestedatt--agent_fsinfo"></a>
 ### Nested Schema for `agent_fsinfo`
 
@@ -73,6 +89,10 @@ data "pve_vm" "example" {
 
 <a id="nestedatt--agent_interfaces"></a>
 ### Nested Schema for `agent_interfaces`
+
+
+<a id="nestedatt--agent_load"></a>
+### Nested Schema for `agent_load`
 
 
 <a id="nestedatt--agent_memory_block_info"></a>
@@ -261,6 +281,7 @@ Read-Only:
 - `status` (String) QEMU process status.
 - `tags` (String) The current configured tags, if any
 - `template` (Boolean) Determines if the guest is a template.
+- `uid` (String) Random identifier of the guest, kept across restores and migrations and independent of the VMID.
 - `uptime` (Number) Uptime in seconds.
 - `vmid` (Number) The (unique) ID of the VM.
 
@@ -275,7 +296,7 @@ Read-Only:
 Read-Only:
 
 - `hasfeature` (Boolean)
-- `nodes` (List of String)
+- `nodes` (List of String) Nodes on which the storages of the VM are available, for 'clone' and 'copy' only those that keep the guest identity.
 
 
 <a id="nestedatt--pending"></a>

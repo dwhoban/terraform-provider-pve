@@ -37,6 +37,7 @@ Read-Only:
 - `config_digest` (String)
 - `nodelist` (Attributes List) (see [below for nested schema](#nestedatt--join_info--nodelist))
 - `preferred_node` (String) The cluster node name.
+- `pve_version` (String) The highest Proxmox VE manager version of all cluster nodes.
 - `totem` (Attributes) (see [below for nested schema](#nestedatt--join_info--totem))
 
 <a id="nestedatt--join_info--nodelist"></a>

@@ -220,6 +220,26 @@ var Phase6 = []Type{
 		Reads:   []*Endpoint{{Path: "/nodes/{node}/apt/changelog", ResultName: "changelog"}},
 	},
 	{
+		Type: "pve_apt_installed_changelog", Kind: "data_source", Phase: 6,
+		Summary: "Debian changelog shipped by an installed package, optionally limited to a version range.",
+		Reads:   []*Endpoint{{Path: "/nodes/{node}/apt/installed-changelog", ResultName: "entries"}},
+	},
+	{
+		Type: "pve_apt_update_changelogs", Kind: "data_source", Phase: 6,
+		Summary: "Changelog entries of pending updates on a node, grouped by source package.",
+		Reads:   []*Endpoint{{Path: "/nodes/{node}/apt/update-changelogs", ResultName: "entries"}},
+	},
+	{
+		Type: "pve_apt_history", Kind: "data_source", Phase: 6,
+		Summary: "Past APT transactions of a node and their package changes, newest first.",
+		Reads:   []*Endpoint{{Path: "/nodes/{node}/apt/history", ResultName: "transactions"}},
+	},
+	{
+		Type: "pve_apt_transaction_changelogs", Kind: "data_source", Phase: 6,
+		Summary: "Changelog entries of the package changes of one past APT transaction.",
+		Reads:   []*Endpoint{{Path: "/nodes/{node}/apt/transaction-changelogs", ResultName: "entries"}},
+	},
+	{
 		Type: "pve_apt_update", Kind: "action", Phase: 6,
 		Summary: "Refresh the APT package index on a node.",
 		Invoke:  &Endpoint{Path: "/nodes/{node}/apt/update"},

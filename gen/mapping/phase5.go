@@ -108,4 +108,77 @@ var Phase5 = []Type{
 		Summary: "Download one file from a backup volume via file-restore.",
 		Invoke:  &Endpoint{Path: "/nodes/{node}/storage/{storage}/file-restore/download", Method: "GET"},
 	},
+
+	// Multipath and SAN (iSCSI / NVMe over Fabrics).
+	{
+		Type: "pve_multipath_overrides", Kind: "resource", Phase: 5,
+		Summary:  "Verbatim cluster-wide multipath.conf sections (devices, overrides, defaults, …).",
+		Behavior: "singleton",
+		Create:   &Endpoint{Path: "/cluster/multipath/overrides", Method: "PUT"},
+		Read:     &Endpoint{Path: "/cluster/multipath/overrides"},
+		Update:   &Endpoint{Path: "/cluster/multipath/overrides", Method: "PUT"},
+		Attrs:    []AttrRule{{Name: "digest", Skip: true}},
+	},
+	{
+		Type: "pve_multipath_wwid", Kind: "resource", Phase: 5,
+		Summary: "Explicit multipath entry for a LUN (alias, node restriction, per-LUN settings).",
+		Create:  &Endpoint{Path: "/cluster/multipath/wwid"},
+		Read:    &Endpoint{Path: "/cluster/multipath/wwid/{wwid}"},
+		Update:  &Endpoint{Path: "/cluster/multipath/wwid/{wwid}"},
+		Delete:  &Endpoint{Path: "/cluster/multipath/wwid/{wwid}"},
+		Attrs: []AttrRule{
+			{Name: "wwid", ForceNew: true},
+			{Name: "digest", Skip: true},
+		},
+	},
+	{
+		Type: "pve_multipath", Kind: "data_source", Phase: 5,
+		Summary: "Cluster multipath configuration: index and explicit WWID entries.",
+		Reads: []*Endpoint{
+			{Path: "/cluster/multipath", ResultName: "index"},
+			{Path: "/cluster/multipath/wwid", ResultName: "wwids"},
+		},
+	},
+	{
+		Type: "pve_san_status", Kind: "data_source", Phase: 5,
+		Summary: "Cluster SAN status: node initiator names and per-node multipath health of each LUN.",
+		Reads: []*Endpoint{
+			{Path: "/cluster/san", ResultName: "index"},
+			{Path: "/cluster/san/status", ResultName: "status"},
+		},
+	},
+	{
+		Type: "pve_node_san", Kind: "data_source", Phase: 5,
+		Summary: "SAN view of a node: LUNs, iSCSI initiator/targets, NVMe-oF host identity and controllers.",
+		Reads: []*Endpoint{
+			{Path: "/nodes/{node}/san", ResultName: "index"},
+			{Path: "/nodes/{node}/san/luns", ResultName: "luns"},
+			{Path: "/nodes/{node}/san/iscsi", ResultName: "iscsi_index"},
+			{Path: "/nodes/{node}/san/iscsi/status", ResultName: "iscsi_status"},
+			{Path: "/nodes/{node}/san/iscsi/target", ResultName: "iscsi_targets"},
+			{Path: "/nodes/{node}/san/nvmeof", ResultName: "nvmeof_index"},
+			{Path: "/nodes/{node}/san/nvmeof/status", ResultName: "nvmeof_status"},
+			{Path: "/nodes/{node}/san/nvmeof/controller", ResultName: "nvmeof_controllers"},
+		},
+	},
+	{
+		Type: "pve_nvmeof_controller_disconnect", Kind: "action", Phase: 5,
+		Summary: "Disconnect one NVMe over Fabrics controller on a node (refused while an in-use namespace has no other path).",
+		Invoke:  &Endpoint{Path: "/nodes/{node}/san/nvmeof/controller/{controller}", Method: "DELETE"},
+	},
+
+	// Storage plugins.
+	{
+		Type: "pve_storage_plugins", Kind: "data_source", Phase: 5,
+		Summary: "Available storage plugins and their metadata; optionally one plugin by type.",
+		Reads: []*Endpoint{
+			{Path: "/plugins", ResultName: "index"},
+			{Path: "/plugins/storage", ResultName: "storage_index"},
+			{Path: "/plugins/storage/plugin", ResultName: "plugins"},
+			{Path: "/plugins/storage/plugin/{type}", ResultName: "plugin", SkipIfMissingParam: true},
+		},
+		Attrs: []AttrRule{
+			{Name: "type", Required: BoolPtr(false), Optional: BoolPtr(true), Description: "Plugin type to fetch in detail; the detail read is skipped when unset."},
+		},
+	},
 }

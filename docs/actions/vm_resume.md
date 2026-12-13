@@ -44,3 +44,4 @@ resource "terraform_data" "trigger" {
 
 - `nocheck` (Boolean) Do not check whether the VM is running, used internally during migration. Only root may use this option.
 - `skiplock` (Boolean) Ignore locks - only root is allowed to use this option.
+- `sync_time_on_resume` (Boolean) Override the 'sync-time-on-resume' setting from the VM's guest agent (QGA) config for this resume only. Controls whether the guest's clock is synchronized after resuming the VM.

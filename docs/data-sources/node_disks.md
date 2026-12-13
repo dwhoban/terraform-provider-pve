@@ -55,6 +55,7 @@ Read-Only:
 - `parent` (String) For partitions only. The device path of the disk the partition resides on.
 - `serial` (String)
 - `size` (Number)
+- `transport` (String) The device transport, for example 'sata', 'sas', 'usb', 'fc', 'nvme', 'nvme-fc', or 'nvme-tcp'.
 - `used` (String)
 - `vendor` (String)
 - `wwn` (String)

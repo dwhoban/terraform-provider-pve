@@ -37,5 +37,5 @@ resource "terraform_data" "trigger" {
 
 ### Required
 
-- `disk` (String) Block device name
+- `disk` (String) Block device name. A SAN LUN can also be given by a by-id or mapper name.
 - `node` (String) The cluster node name.

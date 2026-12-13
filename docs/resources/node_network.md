@@ -48,6 +48,7 @@ resource "pve_node_network" "example" {
 - `delete` (String) A list of settings you want to delete.
 - `gateway` (String) Default gateway address.
 - `gateway6` (String) Default ipv6 gateway address.
+- `ip_forward` (Boolean) Enable IPv4 forwarding on the interface, which is needed for interfaces that receive routed traffic, for example the uplinks of an SDN zone with a dedicated VRF. If not set, forwarding follows the defaults of the interface.
 - `mtu` (Number) MTU.
 - `netmask` (String) Network mask.
 - `netmask6` (Number) Network mask.
@@ -59,9 +60,11 @@ resource "pve_node_network" "example" {
 - `slaves` (String) Specify the interfaces used by the bonding device.
 - `vlan_id` (Number) vlan-id for a custom named vlan interface (ifupdown2 only).
 - `vlan_raw_device` (String) Specify the raw interface for the vlan interface.
+- `vrf` (String) VRF master interface.
 
 ### Read-Only
 
 - `id` (String) Opaque identifier: node/iface (also the `terraform import` format).
 - `method` (String) The network configuration method for IPv4. PVE sets `static` when `cidr` or `address` is sent, `manual` otherwise.
 - `method6` (String) The network configuration method for IPv6. PVE sets `static` when `cidr6` or `address6` is sent, `manual` otherwise.
+- `vrf_readonly` (Boolean) The interface belongs to an SDN fabric, an existing VRF can be removed but no VRF can be set.

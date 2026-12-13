@@ -38,6 +38,8 @@ Read-Only:
 - `auto_rebalance` (Boolean) HA resource may be migrated during automatic rebalancing.
 - `crm_state` (String) For type 'service'. Service state as seen by the CRM.
 - `failback` (Boolean) The HA resource is automatically migrated to the node with the highest priority according to their node affinity rule, if a node with a higher priority than the current node comes online.
+- `maintenance_request_queued` (Boolean) For type 'lrm'. Whether a request to enable or disable maintenance mode for the node is queued and not yet processed by the CRM.
+- `maintenance_requested` (Boolean) For type 'lrm'. Whether maintenance mode was manually requested for the node.
 - `max_relocate` (Number) For type 'service'.
 - `max_restart` (Number) For type 'service'.
 - `node` (String) Node associated to status entry.

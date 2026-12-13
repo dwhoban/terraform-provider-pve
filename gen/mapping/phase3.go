@@ -123,6 +123,10 @@ var Phase3 = []Type{
 			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-fsinfo", ResultName: "agent_fsinfo"},
 			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-memory-blocks", ResultName: "agent_memory_blocks"},
 			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-memory-block-info", ResultName: "agent_memory_block_info"},
+			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-cpustats", ResultName: "agent_cpustats"},
+			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-disks", ResultName: "agent_disks"},
+			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-diskstats", ResultName: "agent_diskstats"},
+			{Path: "/nodes/{node}/qemu/{vmid}/agent/get-load", ResultName: "agent_load"},
 		},
 		Attrs: []AttrRule{
 			{Name: "feature", Required: BoolPtr(false), Optional: BoolPtr(true), Description: "Feature to check (e.g. snapshot, clone, copy); the feature read is skipped when unset."},

@@ -49,6 +49,7 @@ resource "terraform_data" "trigger" {
 - `migration_network` (String) CIDR of the (sub) network that is used for migration.
 - `migration_type` (String) Migration traffic is encrypted using an SSH tunnel by default. On secure, completely private networks this can be disabled to increase performance. One of: `secure`, `insecure`.
 - `online` (Boolean) Use online/live migration if VM is running. Ignored if VM is stopped.
+- `skip_config_check` (Boolean) For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped configuration options if the target is too old to parse them. (default: 0)
 - `targetstorage` (String) Mapping from source to target storages. Providing only a single storage ID maps all source storages to that storage. Providing the special value '1' will map each source storage to itself.
 - `with_conntrack_state` (Boolean) Whether to migrate conntrack entries for running VMs. (default: 0)
 - `with_local_disks` (Boolean) Enable live storage migration for local disk

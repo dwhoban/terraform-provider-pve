@@ -2,9 +2,9 @@
 
 A phased build plan for a modern Terraform provider (Plugin Framework) for Proxmox Virtual Environment, with the goal that **every declarative aspect of a Proxmox node and cluster is configurable via Terraform**.
 
-- **Source of truth for API surface:** [apidoc.js](https://pve.proxmox.com/pve-docs/api-viewer/apidoc.js) (PVE API schema, 449 endpoints / path families at the time of writing).
+- **Source of truth for API surface:** [apidoc.js](https://pve.proxmox.com/pve-docs/api-viewer/apidoc.js) (PVE API schema, 481 endpoints / path families at the time of writing).
 - **Coverage guarantee:** every API path family is assigned to exactly one phase or to Out-of-scope with a reason — see **Appendix A**. No orphaned API surface.
-- **Current repo state:** Phases 1–13 implemented. The provider surface is **generated** from the API schema: `go run ./gen` parses `internal/pveapidoc/schema/apidoc.js` (449 families) plus the phase mappings in `gen/mapping/`, audits full coverage, and emits `internal/provider/registry.json`, Appendix A, and per-type examples. Generic runtime engines (resource / data source / action / function) interpret the registry — no per-type hand-written provider code. Verification level: `go build`, `go vet`, `golangci-lint`, unit tests (`go test ./...`, including httptest-backed engine tests and the registry/schema smoke tests). Live-lab acceptance (`TF_ACC`) is pending a cluster.
+- **Current repo state:** Phases 1–13 implemented. The provider surface is **generated** from the API schema: `go run ./gen` parses `internal/pveapidoc/schema/apidoc.js` (481 families) plus the phase mappings in `gen/mapping/`, audits full coverage, and emits `internal/provider/registry.json`, Appendix A, and per-type examples. Generic runtime engines (resource / data source / action / function) interpret the registry — no per-type hand-written provider code. Verification level: `go build`, `go vet`, `golangci-lint`, unit tests (`go test ./...`, including httptest-backed engine tests and the registry/schema smoke tests). Live-lab acceptance (`TF_ACC`) is pending a cluster.
 
 Each phase is designed as one bounded objective with its own attempt cap. Originally intended to ship as separate releases (`v0.<phase>.0`); phases 2–13 were delivered as one consolidated, generated `v0.2.0`. Partial phases are never "good enough" to skip their acceptance list.
 
@@ -268,14 +268,14 @@ TF_ACC=1 PVE_API_URL=... PVE_API_TOKEN=... go test ./internal/provider/... -run 
 
 ---
 
-## Out of scope (61 families, with reasons)
+## Out of scope (64 families, with reasons)
 
 | Category | Families | Reason |
 |---|---|---|
 | Console & interactive session tunnels | `*termproxy`, `*vncproxy`, `*vncwebsocket`, `*vncshell`, `*spiceproxy`, `*spiceshell`, `*mtunnel*`, `sendkey`, `monitor`, `dbus-vmstate` | Human-interactive surfaces; not declarative config. Revisit only as read-only diagnostics data sources if ever needed |
 | QEMU guest-agent imperative ops | `agent/exec*`, `agent/file-*`, `agent/set-user-password`, `agent/shutdown`, `agent/suspend-*`, `agent/fsfreeze-*` | Arbitrary imperative mutation inside guests defeats plan/apply semantics; read-only agent facts (osinfo, interfaces, ping) are exposed via the `pve_vm` data source in Phase 3 |
 | Metrics & time-series | `*rrd`, `*rrddata`, `/cluster/metrics`, `/cluster/metrics/export` | Belongs to a monitoring stack (Prometheus et al.), not Terraform state |
-| Log streaming | `*syslog`, `*journal`, `/cluster/log`, `*/log` (task & firewall logs) | Streaming reads, not config. Task *status* (not log) is in Phase 2 |
+| Log streaming | `*syslog`, `*journal`, `/cluster/log`, `*/log` (task & firewall logs), `/nodes/{node}/access-log*`, `/nodes/{node}/apt/termlog` | Streaming reads, not config. Task *status* (not log) is in Phase 2 |
 | Arbitrary execution | `/nodes/{node}/execute`, `/nodes/{node}/report` | Command execution on nodes is unsafe and non-declarative; `report` is a diagnostic bundle |
 | Session & self-service identity | `/access/{openid,password,tfa,vncticket}` (auth flows) | Interactive/session surfaces; provider auth uses `/access/ticket` + API tokens (Phase 1). TFA *policy* config for users arrives with `/access/users` in Phase 7 where declarative |
 | Node traffic diagnostics | `/nodes/{node}/netstat` | Diagnostics; superseded by monitoring stack |
@@ -307,11 +307,11 @@ Appendix A is generated from the API schema snapshot. Re-audit after any schema 
 2. `go run ./gen extract-phases` re-extracts Appendix A assignments; `go run ./gen` then parses the schema, derives every type from `gen/mapping/phase*.go`, and **exits non-zero** on any new, missing, moved, or out-of-scope-referenced family — new endpoints must be consciously triaged into a phase mapping or Out-of-scope.
 3. On success it re-emits `internal/provider/registry.json` (the provider's entire type surface), Appendix A, and the `examples/` tree.
 
-Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families), `gen` (derive + structure audit + 388/61 phase/OOS assignments), and `internal/provider` (every registry type constructs and serves a valid schema; engine behavior is exercised against an httptest PVE stub).
+Unit tests pin the invariants continuously: `internal/pveapidoc` (481 families), `gen` (derive + structure audit + 417/64 phase/OOS assignments), and `internal/provider` (every registry type constructs and serves a valid schema; engine behavior is exercised against an httptest PVE stub).
 
 ---
 
-## Appendix A — Full API surface mapping (449 families)
+## Appendix A — Full API surface mapping (481 families)
 
 | API path (`{*}` = placeholder) | Methods | Phase |
 |---|---|---|
@@ -420,6 +420,10 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/cluster/metrics/export` | GET | OOS |
 | `/cluster/metrics/server` | GET | 13 — Integrations |
 | `/cluster/metrics/server/{*}` | GET, POST, PUT, DELETE | 13 — Integrations |
+| `/cluster/multipath` | GET | 5 — Storage & pools |
+| `/cluster/multipath/overrides` | GET, PUT | 5 — Storage & pools |
+| `/cluster/multipath/wwid` | GET, POST | 5 — Storage & pools |
+| `/cluster/multipath/wwid/{*}` | GET, PUT, DELETE | 5 — Storage & pools |
 | `/cluster/nextid` | GET | 2 — Inventory data sources |
 | `/cluster/notifications` | GET | 13 — Integrations |
 | `/cluster/notifications/endpoints` | GET | 13 — Integrations |
@@ -445,6 +449,8 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/cluster/replication` | GET, POST | 9 — Data protection & HA |
 | `/cluster/replication/{*}` | GET, PUT, DELETE | 9 — Data protection & HA |
 | `/cluster/resources` | GET | 2 — Inventory data sources |
+| `/cluster/san` | GET | 5 — Storage & pools |
+| `/cluster/san/status` | GET | 5 — Storage & pools |
 | `/cluster/sdn` | GET, PUT | 11 — SDN |
 | `/cluster/sdn/controllers` | GET, POST | 11 — SDN |
 | `/cluster/sdn/controllers/{*}` | GET, PUT, DELETE | 11 — SDN |
@@ -486,11 +492,18 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/cluster/tasks` | GET | 2 — Inventory data sources |
 | `/nodes` | GET | 2 — Inventory data sources |
 | `/nodes/{*}` | GET | 2 — Inventory data sources |
+| `/nodes/{*}/access-log` | GET | OOS |
+| `/nodes/{*}/access-log/stats` | GET | OOS |
 | `/nodes/{*}/aplinfo` | GET, POST | 2 — Inventory data sources |
 | `/nodes/{*}/apt` | GET | 6 — Node system management |
 | `/nodes/{*}/apt/changelog` | GET | 6 — Node system management |
+| `/nodes/{*}/apt/history` | GET | 6 — Node system management |
+| `/nodes/{*}/apt/installed-changelog` | GET | 6 — Node system management |
 | `/nodes/{*}/apt/repositories` | GET, POST, PUT | 6 — Node system management |
+| `/nodes/{*}/apt/termlog` | GET | OOS |
+| `/nodes/{*}/apt/transaction-changelogs` | GET | 6 — Node system management |
 | `/nodes/{*}/apt/update` | GET, POST | 6 — Node system management |
+| `/nodes/{*}/apt/update-changelogs` | GET | 6 — Node system management |
 | `/nodes/{*}/apt/versions` | GET | 6 — Node system management |
 | `/nodes/{*}/capabilities` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/capabilities/qemu` | GET | 2 — Inventory data sources |
@@ -608,6 +621,7 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/nodes/{*}/lxc/{*}/termproxy` | POST | OOS |
 | `/nodes/{*}/lxc/{*}/vncproxy` | POST | OOS |
 | `/nodes/{*}/lxc/{*}/vncwebsocket` | GET | OOS |
+| `/nodes/{*}/maintenance` | PUT | 9 — Data protection & HA |
 | `/nodes/{*}/migrateall` | POST | 6 — Node system management |
 | `/nodes/{*}/netstat` | GET | OOS |
 | `/nodes/{*}/network` | GET, POST, PUT, DELETE | 6 — Node system management |
@@ -623,8 +637,12 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/nodes/{*}/qemu/{*}/agent/fsfreeze-status` | POST | OOS |
 | `/nodes/{*}/qemu/{*}/agent/fsfreeze-thaw` | POST | OOS |
 | `/nodes/{*}/qemu/{*}/agent/fstrim` | POST | 3 — Virtual machines |
+| `/nodes/{*}/qemu/{*}/agent/get-cpustats` | GET | 3 — Virtual machines |
+| `/nodes/{*}/qemu/{*}/agent/get-disks` | GET | 3 — Virtual machines |
+| `/nodes/{*}/qemu/{*}/agent/get-diskstats` | GET | 3 — Virtual machines |
 | `/nodes/{*}/qemu/{*}/agent/get-fsinfo` | GET | 3 — Virtual machines |
 | `/nodes/{*}/qemu/{*}/agent/get-host-name` | GET | 3 — Virtual machines |
+| `/nodes/{*}/qemu/{*}/agent/get-load` | GET | 3 — Virtual machines |
 | `/nodes/{*}/qemu/{*}/agent/get-memory-block-info` | GET | 3 — Virtual machines |
 | `/nodes/{*}/qemu/{*}/agent/get-memory-blocks` | GET | 3 — Virtual machines |
 | `/nodes/{*}/qemu/{*}/agent/get-osinfo` | GET | 3 — Virtual machines |
@@ -697,12 +715,22 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/nodes/{*}/report` | GET | OOS |
 | `/nodes/{*}/rrd` | GET | OOS |
 | `/nodes/{*}/rrddata` | GET | OOS |
+| `/nodes/{*}/san` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/iscsi` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/iscsi/status` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/iscsi/target` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/luns` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/nvmeof` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/nvmeof/controller` | GET | 5 — Storage & pools |
+| `/nodes/{*}/san/nvmeof/controller/{*}` | DELETE | 5 — Storage & pools |
+| `/nodes/{*}/san/nvmeof/status` | GET | 5 — Storage & pools |
 | `/nodes/{*}/scan` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/cifs` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/iscsi` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/lvm` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/lvmthin` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/nfs` | GET | 2 — Inventory data sources |
+| `/nodes/{*}/scan/nvmeof` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/pbs` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/scan/zfs` | GET | 2 — Inventory data sources |
 | `/nodes/{*}/sdn` | GET | 11 — SDN |
@@ -759,6 +787,10 @@ Unit tests pin the invariants continuously: `internal/pveapidoc` (449 families),
 | `/nodes/{*}/vzdump/defaults` | GET | 9 — Data protection & HA |
 | `/nodes/{*}/vzdump/extractconfig` | GET | 9 — Data protection & HA |
 | `/nodes/{*}/wakeonlan` | POST | 6 — Node system management |
+| `/plugins` | GET | 5 — Storage & pools |
+| `/plugins/storage` | GET | 5 — Storage & pools |
+| `/plugins/storage/plugin` | GET | 5 — Storage & pools |
+| `/plugins/storage/plugin/{*}` | GET | 5 — Storage & pools |
 | `/pools` | GET, POST, PUT, DELETE | 5 — Storage & pools |
 | `/pools/{*}` | GET, PUT, DELETE | 5 — Storage & pools |
 | `/storage` | GET, POST | 5 — Storage & pools |

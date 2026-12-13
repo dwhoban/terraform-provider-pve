@@ -32,6 +32,7 @@ resource "pve_vm" "example" {
 - `acpi` (Boolean) Enable/disable ACPI. (default: 1)
 - `affinity` (String) List of host cores used to execute guest processes, for example: 0,5,8-11
 - `agent` (String) Enable/disable communication with the QEMU Guest Agent and its properties.
+- `allow_identity_mismatch` (Boolean) Allow overwriting an existing guest with a backup of another guest, as detected by a different 'uid' in 'meta'. The guest then keeps its own uid. Not needed to restore a backup again over a guest that an unfinished restore of that backup left behind. (default: 0)
 - `allow_ksm` (Boolean) Allow memory pages of this guest to be merged via KSM (Kernel Samepage Merging). (default: 1)
 - `amd_sev` (String) Secure Encrypted Virtualization (SEV) features by AMD CPUs
 - `arch` (String) Virtual processor architecture. Defaults to the host architecture. One of: `x86_64`, `aarch64`.
@@ -76,7 +77,7 @@ Sets the size of hugepages in MiB. If the value is set to 'any' then 1 GiB hugep
 - `kvm` (Boolean) Enable/disable KVM hardware virtualization. (default: 1)
 - `live_restore` (Boolean) Start the VM immediately while importing or restoring in the background.
 - `localtime` (Boolean) Set the real time clock (RTC) to local time. This is enabled by default if the `ostype` indicates a Microsoft Windows OS.
-- `lock` (String) Lock/unlock the VM. One of: `backup`, `clone`, `create`, `migrate`, `rollback`, `snapshot`, `snapshot-delete`, `suspending`, `suspended`.
+- `lock` (String) Lock/unlock the VM. One of: `backup`, `clone`, `create`, `import`, `migrate`, `rollback`, `snapshot`, `snapshot-delete`, `suspending`, `suspended`.
 - `machine` (String) Specify the QEMU machine.
 - `memory` (String) Memory properties.
 - `migrate_downtime` (Number) Set maximum tolerated downtime (in seconds) for migrations. Should the migration not be able to converge in the very end, because too much newly dirtied RAM needs to be transferred, the limit will be increased automatically step-by-step until migration can converge. Will be capped to 2000 seconds (maximum in QEMU). (default: 0.1)
@@ -111,7 +112,7 @@ Sets the size of hugepages in MiB. If the value is set to 'any' then 1 GiB hugep
 - `tdf` (Boolean) Enable/disable time drift fix. (default: 0)
 - `template` (Boolean) Enable/disable Template. (default: 0)
 - `tpmstate0` (String) Configure a Disk for storing TPM state. The format is fixed to 'raw'. Use the special syntax STORAGE_ID:SIZE_IN_GiB to allocate a new volume. Note that SIZE_IN_GiB is ignored here and 4 MiB will be used instead. Use STORAGE_ID:0 and the 'import-from' parameter to import from an existing volume.
-- `unique` (Boolean) Assign a unique random ethernet address.
+- `unique` (Boolean) Assign a unique random ethernet address and do not adopt the guest uid of the backup.
 - `vcpus` (Number) Number of hotplugged vcpus.
 - `vga` (String) Configure the VGA hardware.
 - `vmgenid` (String) Set VM Generation ID. Use '1' to autogenerate on create or update, pass '0' to disable explicitly.

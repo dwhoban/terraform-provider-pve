@@ -41,10 +41,12 @@ Read-Only:
 - `cpu` (Number) The current cpu usage.
 - `cpuinfo` (Attributes) (see [below for nested schema](#nestedatt--status--cpuinfo))
 - `current_kernel` (Attributes) Meta-information about the currently booted kernel of this node. (see [below for nested schema](#nestedatt--status--current_kernel))
+- `idle` (Number) Sum of how much time each core has spent idle, in seconds.
 - `loadavg` (List of String) An array of load avg for 1, 5 and 15 minutes respectively.
 - `memory` (Attributes) (see [below for nested schema](#nestedatt--status--memory))
 - `pveversion` (String) The PVE version string.
 - `rootfs` (Attributes) (see [below for nested schema](#nestedatt--status--rootfs))
+- `uptime` (Number) The uptime of the system (including time spent in suspend), in seconds.
 
 <a id="nestedatt--status--boot_info"></a>
 ### Nested Schema for `status.boot_info`
@@ -107,4 +109,5 @@ Read-Only:
 
 - `release` (String) The current installed Proxmox VE Release
 - `repoid` (String) The short git commit hash ID from which this version was build
+- `ui_version` (String) A string generated from UI package versions, to detect changes.
 - `version` (String) The current installed pve-manager package version

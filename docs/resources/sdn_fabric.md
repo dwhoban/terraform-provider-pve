@@ -40,6 +40,7 @@ resource "pve_sdn_fabric" "example" {
 - `lock_token` (String) the token for unlocking the global SDN configuration
 - `persistent_keepalive` (Number) A seconds interval, between 1 and 65535 inclusive, of how often to send an authenticated empty packet to the peer for the purpose of keeping a stateful firewall or NAT mapping valid persistently. For example, if the interface very rarely sends traffic, but it might at anytime receive traffic from another node, and it is behind NAT, the interface might benefit from having a persistent keepalive interval of 25 seconds. If unset or set to 0, it is turned off
 - `route_filter` (String) A prefix list that should be used for filtering routes that are to be installed into the kernel routing table
+- `zone` (String) Simple zone whose VRF contains this fabric.
 
 ### Read-Only
 

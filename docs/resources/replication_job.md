@@ -39,6 +39,7 @@ resource "pve_replication_job" "example" {
 - `rate` (Number) Rate limit in mbps (megabytes per second) as floating point number.
 - `remove_job` (String) Mark the replication job for removal. The job will remove all local replication snapshots. When set to 'full', it also tries to remove replicated volumes on the target. The job then removes itself from the configuration file. One of: `local`, `full`.
 - `schedule` (String) Storage replication schedule. The format is a subset of `systemd` calendar events. (default: */15)
+- `skip_freeze_fs` (Boolean) Whether to skip freezing and thawing the guest's filesystems for consistency during replication. (default: 0)
 - `source` (String) For internal use, to detect if the guest was stolen.
 
 ### Read-Only

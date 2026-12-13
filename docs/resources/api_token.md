@@ -31,7 +31,7 @@ resource "pve_api_token" "example" {
 
 - `comment` (String) <string>
 - `delete` (String) A list of settings you want to delete.
-- `expire` (Number) API token expiration date (seconds since epoch). '0' means no expiration date. (default: same as user)
+- `expire` (Number) API token expiration date (seconds since epoch). '0' means no expiration date, or the maximum lifetime if the datacenter token policy sets 'default-to-max-lifetime'. (default: same as user)
 - `privsep` (Boolean) Restrict API token privileges with separate ACLs (default), or give full privileges of corresponding user. (default: 1)
 - `regenerate` (Boolean) Regenerate the token's secret value. All users of the previous secret will lose access after this operation. (default: 0)
 

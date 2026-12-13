@@ -42,8 +42,48 @@ data "pve_replication_jobs" "example" {
 
 Read-Only:
 
-- `api_id` (String)
+- `api_id` (String) Replication Job ID. The ID is composed of a Guest ID and a job number, separated by a hyphen, i.e. '<GUEST>-<JOBNUM>'.
+- `comment` (String) Description.
+- `disable` (Boolean) Whether the job is disabled.
+- `duration` (Number) Duration of the last run in seconds.
+- `error` (String) Error of the last failed run.
+- `fail_count` (Number) Number of consecutive failed runs.
+- `guest` (Number) Guest ID.
+- `jobnum` (Number) Unique, sequential ID assigned to each job.
+- `last_sync` (Number) Start of the last successful run (UNIX epoch), 0 if there was none.
+- `last_try` (Number) Start of the last run (UNIX epoch), 0 if there was none.
+- `next_sync` (Number) Scheduled start of the next run (UNIX epoch), 0 if none is due.
+- `pid` (Number) Process ID of the currently running job.
+- `rate` (Number) Rate limit in mbps (megabytes per second) as floating point number.
+- `remove_job` (String) Whether the job is marked for removal, and in which mode.
+- `schedule` (String) Storage replication schedule.
+- `source` (String) The node the guest was on when the job last ran.
+- `target` (String) Target node.
+- `type` (String) Section type.
+- `vmtype` (String) Guest type.
 
 
 <a id="nestedatt--status"></a>
 ### Nested Schema for `status`
+
+Read-Only:
+
+- `api_id` (String) Replication Job ID. The ID is composed of a Guest ID and a job number, separated by a hyphen, i.e. '<GUEST>-<JOBNUM>'.
+- `comment` (String) Description.
+- `disable` (Boolean) Whether the job is disabled.
+- `duration` (Number) Duration of the last run in seconds.
+- `error` (String) Error of the last failed run.
+- `fail_count` (Number) Number of consecutive failed runs.
+- `guest` (Number) Guest ID.
+- `jobnum` (Number) Unique, sequential ID assigned to each job.
+- `last_sync` (Number) Start of the last successful run (UNIX epoch), 0 if there was none.
+- `last_try` (Number) Start of the last run (UNIX epoch), 0 if there was none.
+- `next_sync` (Number) Scheduled start of the next run (UNIX epoch), 0 if none is due.
+- `pid` (Number) Process ID of the currently running job.
+- `rate` (Number) Rate limit in mbps (megabytes per second) as floating point number.
+- `remove_job` (String) Whether the job is marked for removal, and in which mode.
+- `schedule` (String) Storage replication schedule.
+- `source` (String) The node the guest was on when the job last ran.
+- `target` (String) Target node.
+- `type` (String) Section type.
+- `vmtype` (String) Guest type.

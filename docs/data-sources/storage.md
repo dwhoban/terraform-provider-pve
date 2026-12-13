@@ -25,7 +25,7 @@ data "pve_storage" "example" {
 - `content` (String) Only list content of this type.
 - `node` (String) The cluster node name.
 - `storage` (String) The storage identifier.
-- `type` (String) Only list storage of specific type One of: `btrfs`, `cephfs`, `cifs`, `dir`, `esxi`, `iscsi`, `iscsidirect`, `lvm`, `lvmthin`, `nfs`, `pbs`, `rbd`, `zfs`, `zfspool`.
+- `type` (String) Only list storage of specific type One of: `btrfs`, `cephfs`, `cifs`, `dir`, `esxi`, `iscsi`, `iscsidirect`, `lvm`, `lvmthin`, `nfs`, `nvmeof`, `pbs`, `rbd`, `zfs`, `zfspool`.
 - `vmid` (Number) Only list images for this VM
 
 ### Read-Only
@@ -59,6 +59,7 @@ Read-Only:
 - `verification` (Attributes) Last backup verification result, only useful for PBS storages. (see [below for nested schema](#nestedatt--volumes--verification))
 - `vmid` (Number) Associated Owner VMID.
 - `volid` (String) Volume identifier.
+- `vtype` (String) Volume type, for volumes of VMs and containers.
 
 <a id="nestedatt--volumes--verification"></a>
 ### Nested Schema for `volumes.verification`

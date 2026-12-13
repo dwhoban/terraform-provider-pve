@@ -25,13 +25,13 @@ resource "pve_node_disk_lvm" "example" {
 
 ### Required
 
-- `device` (String) The block device you want to create the volume group on
+- `device` (String) The block device you want to create the volume group on. Multipath mapped devices are supported.
 - `name` (String) The storage identifier.
 - `node` (String) The cluster node name.
 
 ### Optional
 
-- `add_storage` (Boolean) Configure storage using the Volume Group (default: 0)
+- `add_storage` (Boolean) Configure storage using the Volume Group. On a SAN LUN, this adds a new shared storage for all nodes. On a local disk, the storage is for this node, or this node joins a matching storage of that ID. (default: 0)
 - `cleanup_config` (Boolean) Marks associated storage(s) as not available on this node anymore or removes them from the configuration (if configured for this node only). (default: 0)
 - `cleanup_disks` (Boolean) Also wipe disks so they can be repurposed afterwards. (default: 0)
 

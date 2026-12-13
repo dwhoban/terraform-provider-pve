@@ -27,6 +27,7 @@ resource "pve_ceph_flags" "example" {
 
 ### Optional
 
+- `noautoscale` (Boolean) The PG autoscaler does not change the number of PGs of any pool.
 - `nobackfill` (Boolean) Backfilling of PGs is suspended.
 - `nodeep_scrub` (Boolean) Deep Scrubbing is disabled.
 - `nodown` (Boolean) OSD failure reports are being ignored, such that the monitors will not mark OSDs down.

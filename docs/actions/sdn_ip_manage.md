@@ -17,7 +17,6 @@ action "pve_sdn_ip_manage" "example" {
   config {
     ip   = "CHANGE_ME"
     vnet = "CHANGE_ME"
-    zone = "CHANGE_ME"
   }
 }
 
@@ -40,8 +39,8 @@ resource "terraform_data" "trigger" {
 
 - `ip` (String) The IP address to associate with the given MAC address
 - `vnet` (String) The SDN vnet object identifier.
-- `zone` (String) The SDN zone object identifier.
 
 ### Optional
 
 - `mac` (String) Unicast MAC address.
+- `zone` (String) DEPRECATED: value is ignored and parameter will be removed with PVE 10

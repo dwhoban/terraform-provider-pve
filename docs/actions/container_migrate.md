@@ -47,5 +47,6 @@ resource "terraform_data" "trigger" {
 - `bwlimit` (Number) Override I/O bandwidth limit (in KiB/s). (default: migrate limit from datacenter or storage config)
 - `online` (Boolean) Use online/live migration.
 - `restart` (Boolean) Use restart migration
+- `skip_config_check` (Boolean) For intra-cluster migration. Skip checking if the configuration can be parsed successfully by the target. Using this flag can lead to dropped or ignored configuration options if the target is too old to parse them. (default: 0)
 - `target_storage` (String) Mapping from source to target storages. Providing only a single storage ID maps all source storages to that storage. Providing the special value '1' will map each source storage to itself.
 - `timeout` (Number) Timeout in seconds for shutdown for restart migration (default: 180)

@@ -30,6 +30,7 @@ resource "pve_notification_matcher" "example" {
 - `comment` (String) Comment
 - `delete` (List of String) A list of settings you want to delete.
 - `disable` (Boolean) Disable this matcher (default: 0)
+- `expression` (String) Match expression as inline JSON. This option is mutually exclusive with the following options: match-field, match-calendar, match-severity, invert-match and mode. All of these can be represented as (sub)-expressions of this expression
 - `invert_match` (Boolean) Invert match of the whole matcher
 - `match_calendar` (List of String) Match notification timestamp
 - `match_field` (List of String) Metadata fields to match (regex or exact match). Must be in the form (regex|exact):<field>=<value>

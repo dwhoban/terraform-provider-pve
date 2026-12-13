@@ -14,8 +14,8 @@ func TestParseEmbeddedSchema(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
-	if len(doc.Families) != 449 {
-		t.Fatalf("families = %d, want 449 (ROADMAP.md Appendix A)", len(doc.Families))
+	if len(doc.Families) != 481 {
+		t.Fatalf("families = %d, want 481 (ROADMAP.md Appendix A)", len(doc.Families))
 	}
 
 	// Sorted, unique paths.
@@ -66,8 +66,8 @@ func TestParseParameters(t *testing.T) {
 	if p := byName["type"]; len(p.Enum) == 0 {
 		t.Errorf("type param has no enum: %+v", p)
 	}
-	if p := byName["authsupported"]; !p.Optional {
-		t.Errorf("authsupported param Optional=false, want true (UseNumber regression guard): %+v", p)
+	if p := byName["disable"]; !p.Optional {
+		t.Errorf("disable param Optional=false, want true (UseNumber regression guard): %+v", p)
 	}
 	if post.Protected != true {
 		t.Errorf("/storage POST Protected=false, want true: %+v", post)
@@ -198,5 +198,30 @@ func TestParseMalformed(t *testing.T) {
 		if _, err := Parse([]byte(src)); err == nil {
 			t.Errorf("%s: Parse succeeded, want error", name)
 		}
+	}
+}
+
+// TestParseTopLevelOneOf pins flattening of a oneOf directly under
+// parameters (no allOf wrapper), as used by HA resource migrate.
+func TestParseTopLevelOneOf(t *testing.T) {
+	doc, err := Parse(SchemaJS)
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	fam, ok := doc.Find("/cluster/ha/resources/{sid}/migrate")
+	if !ok || fam.Methods["POST"] == nil {
+		t.Fatal("POST /cluster/ha/resources/{sid}/migrate missing")
+	}
+	byName := map[string]Parameter{}
+	for _, p := range fam.Methods["POST"].Parameters {
+		byName[p.Name] = p
+	}
+	for _, n := range []string{"node", "sid", "resource-type"} {
+		if p, ok := byName[n]; !ok || p.Optional {
+			t.Errorf("%s = %+v (present %v), want required", n, p, ok)
+		}
+	}
+	if p := byName["with-conntrack-state"]; !p.Optional || !slices.Equal(p.InstanceTypes, []string{"vm"}) {
+		t.Errorf("with-conntrack-state = %+v, want optional, vm only", p)
 	}
 }

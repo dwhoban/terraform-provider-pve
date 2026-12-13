@@ -82,6 +82,14 @@ var Phase9 = []Type{
 		Type: "pve_ha_resource_migrate", Kind: "action", Phase: 9,
 		Summary: "Migrate an HA resource to another node.",
 		Invoke:  &Endpoint{Path: "/cluster/ha/resources/{sid}/migrate"},
+		// PVE derives the resource-type discriminator from sid; setting it
+		// is allowed but never needed.
+		Attrs: []AttrRule{{Name: "resource_type", Required: BoolPtr(false), Optional: BoolPtr(true)}},
+	},
+	{
+		Type: "pve_node_maintenance_set", Kind: "action", Phase: 9,
+		Summary: "Enable or disable (HA) maintenance mode for a node.",
+		Invoke:  &Endpoint{Path: "/nodes/{node}/maintenance", Method: "PUT"},
 	},
 	{
 		Type: "pve_ha_resource_relocate", Kind: "action", Phase: 9,

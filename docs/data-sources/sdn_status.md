@@ -92,9 +92,11 @@ Read-Only:
 
 Read-Only:
 
+- `listen_port` (Number) The listen port of the interface, omitted if WireGuard does not report the interface (WireGuard only).
 - `name` (String) The name of the network interface.
+- `public_key` (String) The public key of the interface, omitted if WireGuard does not report one (WireGuard only).
 - `state` (String) The current state of the interface.
-- `type` (String) The type of this interface in the fabric (e.g. Point-to-Point, Broadcast, ..).
+- `type` (String) The type of this interface in the fabric (e.g. Point-to-Point, Broadcast, ..). Omitted for WireGuard if the interface is missing or is not a WireGuard interface.
 
 
 <a id="nestedatt--ip_vrf"></a>
@@ -123,9 +125,17 @@ Read-Only:
 
 Read-Only:
 
-- `neighbor` (String) The IP or hostname of the neighbor.
-- `status` (String) The status of the neighbor, as returned by FRR.
-- `uptime` (String) The uptime of this neighbor, as returned by FRR (e.g. 8h24m12s).
+- `allowed_ips` (String) The allowed IPs for this neighbor, omitted if there are none (WireGuard only)
+- `bytes_rx` (Number) The number of bytes received from this neighbor (WireGuard only)
+- `bytes_tx` (Number) The number of bytes transmitted to this neighbor (WireGuard only)
+- `interface` (String) The name of the interface that uses this neighbor as a peer (WireGuard only)
+- `latest_handshake` (Number) UNIX Timestamp of the last successful handshake, omitted if no handshake happened yet (WireGuard only)
+- `name` (String) The name for this neighbor in the WireGuard fabric. Omitted for peers that are not part of the fabric configuration. (WireGuard only)
+- `neighbor` (String) The IP or hostname of the neighbor. For WireGuard, the endpoint currently used, including the port. Omitted for WireGuard peers without a known endpoint.
+- `persistent_keepalive` (Number) The currently used persistent keepalive interval for this neighbor in seconds, omitted if disabled (WireGuard only)
+- `public_key` (String) The public key used for this neighbor (WireGuard only)
+- `status` (String) The status of the neighbor. As returned by FRR for OSPF, Openfabric and BGP. For WireGuard, derived from the latest handshake: 'active' if the peer has a recent session, 'down' if it is unreachable despite persistent keepalive, 'idle' otherwise.
+- `uptime` (String) The uptime of this neighbor, as returned by FRR, e.g. 8h24m12s (OSPF, Openfabric, BGP only)
 
 
 <a id="nestedatt--routes"></a>

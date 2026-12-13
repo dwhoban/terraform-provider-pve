@@ -33,6 +33,8 @@ resource "pve_sdn_zone" "example" {
 - `bridge` (String) The bridge for which VLANs should be managed.
 - `bridge_disable_mac_learning` (Boolean) Disable auto mac learning.
 - `controller` (String) Controller for this zone.
+- `ct_zone` (Number) Conntrack zone of the dedicated VRF, assigned automatically.
+- `dedicated_vrf` (Boolean) Create a dedicated VRF for the zone. (default: 0)
 - `delete` (String) A list of settings you want to delete.
 - `dhcp` (String) Type of the DHCP backend for this zone One of: `dnsmasq`.
 - `disable_arp_nd_suppression` (Boolean) Suppress IPv4 ARP && IPv6 Neighbour Discovery messages.
@@ -50,6 +52,7 @@ resource "pve_sdn_zone" "example" {
 - `nodes` (String) List of cluster node names.
 - `peers` (String) Comma-separated list of peers, that are part of the VXLAN zone. Usually the IPs of the nodes.
 - `reversedns` (String) reverse dns api server
+- `route` (List of String) Static routes of a simple zone, installed in its dedicated VRF, which they require.
 - `rt_import` (String) List of Route Targets that should be imported into the VRF of the zone.
 - `secondary_controllers` (List of String) Additional controllers.
 - `tag` (Number) Service-VLAN Tag (outer VLAN)

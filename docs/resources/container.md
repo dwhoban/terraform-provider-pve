@@ -31,6 +31,7 @@ resource "pve_container" "example" {
 
 ### Optional
 
+- `allow_identity_mismatch` (Boolean) Allow overwriting an existing guest with a backup of another guest, as detected by a different 'uid' in 'meta'. The guest then keeps its own uid. Not needed to restore a backup again over a guest that an unfinished restore of that backup left behind. A restore from standard input over a container that has a uid always needs this option, as the backup cannot be checked beforehand. (default: 0)
 - `arch` (String) OS architecture type. (default: amd64) One of: `amd64`, `i386`, `arm64`, `armhf`, `riscv32`, `riscv64`.
 - `bwlimit` (Number) Override I/O bandwidth limit (in KiB/s). (default: restore limit from datacenter or storage config)
 - `clone_source_vmid` (Number)
@@ -57,7 +58,7 @@ NOTE: If the computer has 2 CPUs, it has a total of '2' CPU time. Value '0' indi
 - `lock` (String) Lock/unlock the container. One of: `backup`, `create`, `destroyed`, `disk`, `fstrim`, `migrate`, `mounted`, `rollback`, `snapshot`, `snapshot-delete`.
 - `memory` (Number) Amount of RAM for the container in MB. (default: 512)
 - `mount_point` (Block List) Additional mount point; list position is the PVE slot (mount_point[0] is mp0). (see [below for nested schema](#nestedblock--mount_point))
-- `nameserver` (String) Sets DNS server IP address for a container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver.
+- `nameserver` (String) Comma-separated list of IP addresses. Sets the addresses of the DNS servers of the container. Create will automatically use the setting from the host if you neither set searchdomain nor nameserver.
 - `network` (Block List) Network interface; list position is the PVE slot (network[0] is net0). (see [below for nested schema](#nestedblock--network))
 - `onboot` (Boolean) Specifies whether a container will be started during system bootup. (default: 0)
 - `ostype` (String) OS type. This is used to setup configuration inside the container, and corresponds to lxc setup scripts in /usr/share/lxc/config/<ostype>.common.conf. Value 'unmanaged' can be used to skip and OS specific setup. One of: `debian`, `devuan`, `ubuntu`, `centos`, `fedora`, `opensuse`, `archlinux`, `alpine`, `gentoo`, `nixos`, `unmanaged`.
@@ -78,13 +79,14 @@ NOTE: If the computer has 2 CPUs, it has a total of '2' CPU time. Value '0' indi
 - `template` (Boolean) Enable/disable Template. (default: 0)
 - `timezone` (String) Time zone to use in the container. If option isn't set, then nothing will be done. Can be set to 'host' to match the host time zone, or an arbitrary time zone option from /usr/share/zoneinfo/zone.tab
 - `tty` (Number) Specify the number of tty available to the container (default: 2)
-- `unique` (Boolean) Assign a unique random ethernet address.
+- `unique` (Boolean) Assign a unique random ethernet address and do not adopt the guest uid of the backup.
 - `unprivileged` (Boolean) Makes the container run as unprivileged user. For creation, the default is 1. For restore, the default is the value from the backup. (Should not be modified manually.) (default: 0)
 
 ### Read-Only
 
 - `id` (String) Opaque identifier: node/vmid (also the `terraform import` format).
 - `lxc` (List of String) Array of lxc low-level configurations ([[key1, value1], [key2, value2] ...]).
+- `meta` (String) Read-only meta-information about this container, for example its creation time.
 
 <a id="nestedblock--device"></a>
 ### Nested Schema for `device`
