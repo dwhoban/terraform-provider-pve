@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **Breaking:** `pve_node_network` drops `address`, `netmask`, `address6` and `netmask6`; set addresses with `cidr`/`cidr6` only (PVE derives the pair from them). PVE reports `netmask` as a prefix length (`24`) but rejects that form on write, so any update of an interface with an address failed with `400 netmask: invalid format`. Existing state carrying the removed attributes loads unchanged; remove any `lifecycle.ignore_changes` entries that name them.
 - API schema refreshed to the latest `apidoc.js` (449 → 481 path families). 13 new types:
