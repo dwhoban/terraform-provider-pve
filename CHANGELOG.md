@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Breaking:** `pve_node_network` drops `address`, `netmask`, `address6` and `netmask6`; set addresses with `cidr`/`cidr6` only (PVE derives the pair from them). PVE reports `netmask` as a prefix length (`24`) but rejects that form on write, so any update of an interface with an address failed with `400 netmask: invalid format`. Existing state carrying the removed attributes loads unchanged; remove any `lifecycle.ignore_changes` entries that name them.
 - API schema refreshed to the latest `apidoc.js` (449 → 481 path families). 13 new types:
   - Resources `pve_multipath_overrides`, `pve_multipath_wwid`; data sources `pve_multipath`, `pve_san_status`, `pve_node_san`, `pve_storage_plugins`, `pve_storage_scan_nvmeof`; action `pve_nvmeof_controller_disconnect`.
   - Data sources `pve_apt_history`, `pve_apt_installed_changelog`, `pve_apt_update_changelogs`, `pve_apt_transaction_changelogs`; action `pve_node_maintenance_set`.
