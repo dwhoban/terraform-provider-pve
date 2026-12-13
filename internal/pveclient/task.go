@@ -5,13 +5,10 @@ package pveclient
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
 	"time"
-
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 )
 
 // Task states reported by GET /nodes/{node}/tasks/{upid}/status; taskUnknown
@@ -95,7 +92,7 @@ type taskLogLine struct {
 }
 
 // WaitForTask polls the task identified by rawUPID until it stops or the
-// timeout expires, using retry.StateChangeConf. It returns nil when the task
+// timeout expires. It returns nil when the task
 // exited with status OK; otherwise the error carries the task's exit status
 // and the tail of its log.
 func (c *Client) WaitForTask(ctx context.Context, rawUPID string, opts TaskPollOptions) error {
@@ -117,39 +114,42 @@ func (c *Client) WaitForTask(ctx context.Context, rawUPID string, opts TaskPollO
 	}
 
 	start := time.Now()
-	conf := &retry.StateChangeConf{
-		Pending:      []string{taskRunning, taskUnknown},
-		Target:       []string{taskStopped},
-		PollInterval: interval,
-		Timeout:      timeout,
-		Refresh: func() (any, string, error) {
-			st, err := c.getTaskStatus(ctx, upid)
-			if err != nil {
-				// A single transient poll failure (connection reset, one 5xx)
-				// must not abort a healthy long-running task: report it as
-				// still pending and keep polling until the timeout or
-				// context cancellation.
-				if ctx.Err() != nil {
-					return nil, "", ctx.Err()
-				}
-				return &TaskStatus{Status: taskUnknown}, taskUnknown, nil
+	deadline := time.NewTimer(timeout)
+	defer deadline.Stop()
+	last := ""
+	var st *TaskStatus
+	for {
+		st, err = c.getTaskStatus(ctx, upid)
+		if err != nil {
+			// A single transient poll failure (connection reset, one 5xx)
+			// must not abort a healthy long-running task: report it as
+			// still pending and keep polling until the timeout or
+			// context cancellation.
+			if ctx.Err() != nil {
+				return ctx.Err()
 			}
+			last = taskUnknown
+		} else {
+			last = st.Status
 			if opts.OnWait != nil {
 				opts.OnWait(time.Since(start).Round(time.Second), st.Status)
 			}
-			return st, st.Status, nil
-		},
-	}
-	raw, err := conf.WaitForStateContext(ctx)
-	if err != nil {
-		var timeoutErr *retry.TimeoutError
-		if errors.As(err, &timeoutErr) {
-			return fmt.Errorf("timed out after %s waiting for task %s (%s %s): last status %q", timeout, upid.raw, upid.Type, upid.ID, timeoutErr.LastState)
+			if st.Status == taskStopped {
+				break
+			}
+			if st.Status != taskRunning {
+				return fmt.Errorf("task %s (%s %s): unexpected status %q", upid.raw, upid.Type, upid.ID, st.Status)
+			}
 		}
-		return err
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-deadline.C:
+			return fmt.Errorf("timed out after %s waiting for task %s (%s %s): last status %q", timeout, upid.raw, upid.Type, upid.ID, last)
+		case <-time.After(interval):
+		}
 	}
-	st, ok := raw.(*TaskStatus)
-	if !ok || st.ExitStatus == "OK" {
+	if st.ExitStatus == "OK" {
 		return nil
 	}
 	tail, tailErr := c.getTaskLogTail(ctx, upid, tailLines)

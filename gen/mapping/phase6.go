@@ -32,17 +32,26 @@ var Phase6 = []Type{
 		Attrs: []AttrRule{
 			{Name: "apply_on_change", Type: "bool", Optional: BoolPtr(true), Add: true, Description: "Apply the node's pending network changes (PUT /nodes/{node}/network) after this interface is created or updated. This commits every pending change on the node, not only this interface's. Unset or false: the change stays pending until the pve_node_network_apply action runs. Destroy never applies. Provider-side setting; never sent to PVE."},
 			{Name: "iface", ForceNew: true},
+			// The address is set only through cidr/cidr6. PVE reports netmask as a
+			// prefix length ("24") but rejects that form on write, so a separate
+			// address/netmask pair read back from PVE could never be sent again
+			// (every update of an addressed interface failed with 400). PVE
+			// derives address/netmask from cidr, so the pair is dropped.
+			{Name: "address", Skip: true},
+			{Name: "netmask", Skip: true},
+			{Name: "address6", Skip: true},
+			{Name: "netmask6", Skip: true},
 			// PVE rewrites method/method6 on every create and update from whether an
 			// address is sent (cidr maps to address): plan them from config.
 			{
 				Name:        "method",
-				Description: "The network configuration method for IPv4. PVE sets `static` when `cidr` or `address` is sent, `manual` otherwise.",
-				PlanFrom:    &PlanFrom{Attrs: []string{"cidr", "address"}, IfSet: "static", IfUnset: "manual"},
+				Description: "The network configuration method for IPv4. PVE sets `static` when `cidr` is sent, `manual` otherwise.",
+				PlanFrom:    &PlanFrom{Attrs: []string{"cidr"}, IfSet: "static", IfUnset: "manual"},
 			},
 			{
 				Name: "method6", Type: "string", Computed: BoolPtr(true), Add: true,
-				Description: "The network configuration method for IPv6. PVE sets `static` when `cidr6` or `address6` is sent, `manual` otherwise.",
-				PlanFrom:    &PlanFrom{Attrs: []string{"cidr6", "address6"}, IfSet: "static", IfUnset: "manual"},
+				Description: "The network configuration method for IPv6. PVE sets `static` when `cidr6` is sent, `manual` otherwise.",
+				PlanFrom:    &PlanFrom{Attrs: []string{"cidr6"}, IfSet: "static", IfUnset: "manual"},
 			},
 		},
 	},

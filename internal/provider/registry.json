@@ -16918,8 +16918,6 @@
         "method": "POST",
         "path": "/nodes/{node}/network",
         "params": [
-          "address",
-          "address6",
           "autostart",
           "bond_mode",
           "bond_primary",
@@ -16936,8 +16934,6 @@
           "iface",
           "ip_forward",
           "mtu",
-          "netmask",
-          "netmask6",
           "node",
           "ovs_bonds",
           "ovs_bridge",
@@ -16973,8 +16969,6 @@
         "method": "PUT",
         "path": "/nodes/{node}/network/{iface}",
         "params": [
-          "address",
-          "address6",
           "autostart",
           "bond_mode",
           "bond_primary",
@@ -16992,8 +16986,6 @@
           "iface",
           "ip_forward",
           "mtu",
-          "netmask",
-          "netmask6",
           "node",
           "ovs_bonds",
           "ovs_bridge",
@@ -17062,18 +17054,6 @@
             "vnet",
             "unknown"
           ]
-        },
-        {
-          "name": "address",
-          "type": "string",
-          "optional": true,
-          "description": "IP address."
-        },
-        {
-          "name": "address6",
-          "type": "string",
-          "optional": true,
-          "description": "IP address."
         },
         {
           "name": "apply_on_change",
@@ -17194,11 +17174,10 @@
           "name": "method",
           "type": "string",
           "computed": true,
-          "description": "The network configuration method for IPv4. PVE sets `static` when `cidr` or `address` is sent, `manual` otherwise.",
+          "description": "The network configuration method for IPv4. PVE sets `static` when `cidr` is sent, `manual` otherwise.",
           "planFrom": {
             "attrs": [
-              "cidr",
-              "address"
+              "cidr"
             ],
             "ifSet": "static",
             "ifUnset": "manual"
@@ -17208,11 +17187,10 @@
           "name": "method6",
           "type": "string",
           "computed": true,
-          "description": "The network configuration method for IPv6. PVE sets `static` when `cidr6` or `address6` is sent, `manual` otherwise.",
+          "description": "The network configuration method for IPv6. PVE sets `static` when `cidr6` is sent, `manual` otherwise.",
           "planFrom": {
             "attrs": [
-              "cidr6",
-              "address6"
+              "cidr6"
             ],
             "ifSet": "static",
             "ifUnset": "manual"
@@ -17223,18 +17201,6 @@
           "type": "int64",
           "optional": true,
           "description": "MTU."
-        },
-        {
-          "name": "netmask",
-          "type": "string",
-          "optional": true,
-          "description": "Network mask."
-        },
-        {
-          "name": "netmask6",
-          "type": "int64",
-          "optional": true,
-          "description": "Network mask."
         },
         {
           "name": "ovs_bonds",

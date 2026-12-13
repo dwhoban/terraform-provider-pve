@@ -201,3 +201,39 @@ func failOnErrorDiags(t *testing.T, diags []*tfprotov6.Diagnostic) {
 		}
 	}
 }
+
+// TestNodeNetworkCIDROnly guards the address/netmask removal: PVE reports
+// netmask as a prefix length but rejects that form on write, so the pair is
+// not an attribute and never a create/update parameter; cidr carries it.
+func TestNodeNetworkCIDROnly(t *testing.T) {
+	reg, err := GeneratedRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d *TypeDescriptor
+	for _, td := range reg.Types {
+		if td.Name == "pve_node_network" {
+			d = td
+		}
+	}
+	if d == nil {
+		t.Fatal("pve_node_network not in registry")
+	}
+	for _, name := range []string{"address", "netmask", "address6", "netmask6"} {
+		if _, ok := d.Attr(name); ok {
+			t.Errorf("attribute %s must not exist (set addresses with cidr/cidr6)", name)
+		}
+		for _, op := range []*Op{d.Create, d.Update} {
+			for _, p := range op.Params {
+				if p == name {
+					t.Errorf("%s %s sends %s", op.Method, op.Path, name)
+				}
+			}
+		}
+	}
+	for _, name := range []string{"cidr", "cidr6"} {
+		if _, ok := d.Attr(name); !ok {
+			t.Errorf("attribute %s missing", name)
+		}
+	}
+}

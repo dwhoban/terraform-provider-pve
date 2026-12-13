@@ -31,8 +31,6 @@ resource "pve_node_network" "example" {
 
 ### Optional
 
-- `address` (String) IP address.
-- `address6` (String) IP address.
 - `apply_on_change` (Boolean) Apply the node's pending network changes (PUT /nodes/{node}/network) after this interface is created or updated. This commits every pending change on the node, not only this interface's. Unset or false: the change stays pending until the pve_node_network_apply action runs. Destroy never applies. Provider-side setting; never sent to PVE.
 - `autostart` (Boolean) Automatically start interface on boot.
 - `bond_mode` (String) Bonding mode. One of: `balance-rr`, `active-backup`, `balance-xor`, `broadcast`, `802.3ad`, `balance-tlb`, `balance-alb`, `balance-slb`, `lacp-balance-slb`, `lacp-balance-tcp`.
@@ -50,8 +48,6 @@ resource "pve_node_network" "example" {
 - `gateway6` (String) Default ipv6 gateway address.
 - `ip_forward` (Boolean) Enable IPv4 forwarding on the interface, which is needed for interfaces that receive routed traffic, for example the uplinks of an SDN zone with a dedicated VRF. If not set, forwarding follows the defaults of the interface.
 - `mtu` (Number) MTU.
-- `netmask` (String) Network mask.
-- `netmask6` (Number) Network mask.
 - `ovs_bonds` (String) Specify the interfaces used by the bonding device.
 - `ovs_bridge` (String) The OVS bridge associated with a OVS port. This is required when you create an OVS port.
 - `ovs_options` (String) OVS interface options.
@@ -65,6 +61,6 @@ resource "pve_node_network" "example" {
 ### Read-Only
 
 - `id` (String) Opaque identifier: node/iface (also the `terraform import` format).
-- `method` (String) The network configuration method for IPv4. PVE sets `static` when `cidr` or `address` is sent, `manual` otherwise.
-- `method6` (String) The network configuration method for IPv6. PVE sets `static` when `cidr6` or `address6` is sent, `manual` otherwise.
+- `method` (String) The network configuration method for IPv4. PVE sets `static` when `cidr` is sent, `manual` otherwise.
+- `method6` (String) The network configuration method for IPv6. PVE sets `static` when `cidr6` is sent, `manual` otherwise.
 - `vrf_readonly` (Boolean) The interface belongs to an SDN fabric, an existing VRF can be removed but no VRF can be set.
