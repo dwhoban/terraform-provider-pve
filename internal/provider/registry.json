@@ -5777,7 +5777,13 @@
       },
       "read": {
         "method": "GET",
-        "path": "/cluster/config"
+        "path": "/cluster/status",
+        "filter": [
+          {
+            "field": "name",
+            "attr": "clustername"
+          }
+        ]
       },
       "attributes": [
         {
