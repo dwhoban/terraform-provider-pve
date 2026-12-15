@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- `pve_cluster` reads the cluster back from `GET /cluster/status` (the entry named `clustername`) instead of `GET /cluster/config`, which is only a directory index: every create failed its read-back with `array response but no result attribute ""` and left the resource tainted. A node without the cluster now reads as gone.
+
 ## 0.4.0
 
 - **Breaking:** `pve_node_network` drops `address`, `netmask`, `address6` and `netmask6`; set addresses with `cidr`/`cidr6` only (PVE derives the pair from them). PVE reports `netmask` as a prefix length (`24`) but rejects that form on write, so any update of an interface with an address failed with `400 netmask: invalid format`. Existing state carrying the removed attributes loads unchanged; remove any `lifecycle.ignore_changes` entries that name them.
