@@ -20,8 +20,10 @@ var Phase8 = []Type{
 		Behavior:    "state-only-delete",
 		AllForceNew: true,
 		Create:      &Endpoint{Path: "/cluster/config"},
-		Read:        &Endpoint{Path: "/cluster/config"},
-		IDAttrs:     []string{"clustername"},
+		// GET /cluster/config is only a directory index; the cluster is the
+		// /cluster/status entry named after it (absent on a standalone node).
+		Read:    &Endpoint{Path: "/cluster/status", Filter: [][2]string{{"name", "clustername"}}, CrossPhase: true},
+		IDAttrs: []string{"clustername"},
 		Blocks: []Block{
 			{
 				Name:        "link",
