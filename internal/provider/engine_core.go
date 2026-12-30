@@ -447,6 +447,11 @@ func applyReadResponse(d *TypeDescriptor, op *Op, payload json.RawMessage, value
 }
 
 func filterMatches(d *TypeDescriptor, op *Op, item map[string]any, values map[string]attr.Value) bool {
+	for name, want := range op.FilterConst {
+		if got, ok := item[name].(string); !ok || got != want {
+			return false
+		}
+	}
 	for _, rule := range op.Filter {
 		field, ok := item[rule.Field]
 		if !ok {

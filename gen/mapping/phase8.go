@@ -21,8 +21,16 @@ var Phase8 = []Type{
 		AllForceNew: true,
 		Create:      &Endpoint{Path: "/cluster/config"},
 		// GET /cluster/config is only a directory index; the cluster is the
-		// /cluster/status entry named after it (absent on a standalone node).
-		Read:    &Endpoint{Path: "/cluster/status", Filter: [][2]string{{"name", "clustername"}}, CrossPhase: true},
+		// /cluster/status entry of type cluster named after it (absent on a
+		// standalone node, and for a few seconds after create while pmxcfs
+		// reconnects to the restarted corosync).
+		Read: &Endpoint{
+			Path:         "/cluster/status",
+			Filter:       [][2]string{{"name", "clustername"}},
+			FilterConst:  map[string]string{"type": "cluster"},
+			AwaitCreated: true,
+			CrossPhase:   true,
+		},
 		IDAttrs: []string{"clustername"},
 		Blocks: []Block{
 			{

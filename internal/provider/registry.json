@@ -5783,7 +5783,11 @@
             "field": "name",
             "attr": "clustername"
           }
-        ]
+        ],
+        "filterConst": {
+          "type": "cluster"
+        },
+        "awaitCreated": true
       },
       "attributes": [
         {

@@ -354,6 +354,7 @@ func deriveOp(doc *pveapidoc.Document, m mapping.Type, e *mapping.Endpoint, defa
 		ResultAttr: e.ResultAttr, ResultField: e.ResultField,
 		ConstParams: e.ConstParams, SkipIfMissingParam: e.SkipIfMissingParam,
 		SkipIfMissing: e.SkipIfMissing, ApplyIf: e.ApplyIf,
+		FilterConst: e.FilterConst, AwaitCreated: e.AwaitCreated,
 	}
 	paths := map[string]string{}
 	if e.Path != "" {

@@ -198,6 +198,15 @@ type Op struct {
 	// whose fields match these attributes is the read result (e.g. ACLs).
 	Filter []FilterRule `json:"filter,omitempty"`
 
+	// FilterConst narrows a filtered read to items whose response fields
+	// equal these fixed values (e.g. type=cluster on /cluster/status, which
+	// lists nodes too). Only used together with Filter.
+	FilterConst map[string]string `json:"filterConst,omitempty"`
+
+	// AwaitCreated (filtered reads): the item can lag behind a successful
+	// create, so the create read-back polls until it is listed.
+	AwaitCreated bool `json:"awaitCreated,omitempty"`
+
 	// Apply commits pending changes (node network): invoked after the
 	// mutation with no parameters, only when the ApplyIf attribute is a
 	// known true bool.

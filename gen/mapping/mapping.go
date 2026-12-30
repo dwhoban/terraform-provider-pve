@@ -117,6 +117,12 @@ type Endpoint struct {
 	// Filter selects one object from an array response: (field, attr) pairs.
 	Filter [][2]string
 
+	// FilterConst narrows a filtered read to items whose response fields equal these fixed values (e.g. type=cluster on /cluster/status, which lists nodes too). Only used together with Filter.
+	FilterConst map[string]string
+
+	// AwaitCreated (filtered reads): the item can lag behind a successful create, so the create read-back polls until it is listed.
+	AwaitCreated bool
+
 	// Apply is the endpoint that commits pending changes after this one; it runs only when the ApplyIf attribute is true.
 	Apply   *Endpoint
 	ApplyIf string // bool attribute gating Apply (required with Apply)

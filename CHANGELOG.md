@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- `pve_cluster` create now waits for the new cluster entry to appear in `GET /cluster/status` before recording state, instead of failing with `entry no longer present` while pmxcfs reconnects after the corosync restart. Reads also require `type=cluster` in addition to the cluster name, so a standalone node whose hostname equals the cluster name no longer reads as the cluster. Refresh and import still treat a missing entry as gone immediately; if the entry does not appear within the two-minute wait, the error explains how to adopt the cluster with `terraform import`.
+
 ## 0.4.1
 
 - `pve_cluster` reads the cluster back from `GET /cluster/status` (the entry named `clustername`) instead of `GET /cluster/config`, which is only a directory index: every create failed its read-back with `array response but no result attribute ""` and left the resource tainted. A node without the cluster now reads as gone.

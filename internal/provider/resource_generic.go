@@ -6,10 +6,12 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -26,6 +28,9 @@ import (
 // changes, and clone-at-create — all selected by descriptor data.
 type genericResource struct {
 	engineBase
+	// wait tunes the create read-back poll loop; the zero value means
+	// defaults.
+	wait visibilityWait
 }
 
 var (
@@ -138,6 +143,51 @@ func (r *genericResource) readBack(ctx context.Context, values map[string]attr.V
 		return errVanished
 	}
 	return nil
+}
+
+// Bounds of the create read-back wait. pmxcfs retries its corosync
+// connection every few seconds after the restart that ends cluster
+// creation, so the timeout covers many attempts.
+const (
+	defaultVisibilityInterval = 2 * time.Second
+	defaultVisibilityTimeout  = 2 * time.Minute
+)
+
+// visibilityWait tunes readBackCreated; zero fields take the defaults.
+type visibilityWait struct {
+	interval, timeout time.Duration
+}
+
+// readBackCreated is readBack after a create. When the read is marked
+// AwaitCreated, an entry the API does not list yet is polled for until it
+// appears or the wait times out; every other error is returned at once.
+func (r *genericResource) readBackCreated(ctx context.Context, values map[string]attr.Value) error {
+	interval, timeout := r.wait.interval, r.wait.timeout
+	if interval <= 0 {
+		interval = defaultVisibilityInterval
+	}
+	if timeout <= 0 {
+		timeout = defaultVisibilityTimeout
+	}
+	deadline := time.Now().Add(timeout)
+	for {
+		err := r.readBack(ctx, values)
+		if !r.desc.Read.AwaitCreated || !errors.Is(err, errVanished) {
+			return err
+		}
+		if !time.Now().Before(deadline) {
+			id, idErr := joinID(r.desc, values)
+			if idErr != nil {
+				return idErr
+			}
+			return fmt.Errorf("GET %s did not list the new object within %s; Proxmox VE reported the create as successful, so once it is listed, adopt it with `terraform import` using ID %q", r.desc.Read.Path, timeout, id)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(interval):
+		}
+	}
 }
 
 // errVanished marks a filtered read that no longer matches any entry; the
