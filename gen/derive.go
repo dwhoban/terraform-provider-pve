@@ -425,6 +425,15 @@ func deriveOp(doc *pveapidoc.Document, m mapping.Type, e *mapping.Endpoint, defa
 	for _, pair := range e.Filter {
 		op.Filter = append(op.Filter, provider.FilterRule{Field: pair[0], Attr: pair[1]})
 	}
+	if l := e.IDLookup; l != nil {
+		if fam, ok := doc.Find(l.Path); !ok || fam.Methods["GET"] == nil {
+			return nil, fmt.Errorf("id lookup: %q has no GET in API schema", l.Path)
+		}
+		op.IDLookup = &provider.IDLookup{
+			Path: l.Path, Params: l.Params, MatchField: l.MatchField,
+			MatchPrefix: l.MatchPrefix, ValueField: l.ValueField,
+		}
+	}
 	if e.Apply != nil {
 		ap, err := deriveOp(doc, m, e.Apply, "PUT", phase, wire)
 		if err != nil {

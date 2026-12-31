@@ -9,10 +9,21 @@ package mapping
 var Phase12 = []Type{
 	{
 		Type: "pve_ceph_osd", Kind: "resource", Phase: 12,
-		Summary: "One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned from the creation task.",
-		Create:  &Endpoint{Path: "/nodes/{node}/ceph/osd", IDFromUPID: "osdid"},
-		Read:    &Endpoint{Path: "/nodes/{node}/ceph/osd/{osdid}"},
+		Summary: "One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned by Ceph.",
+		// The task's UPID names the disk (nvme0n1), and the disk list maps it to the OSD.
+		Create: &Endpoint{Path: "/nodes/{node}/ceph/osd", IDFromUPID: "osdid", IDLookup: &IDLookup{
+			Path: "/nodes/{node}/disks/list", Params: map[string]string{"skipsmart": "1"},
+			MatchField: "devpath", MatchPrefix: "/dev/", ValueField: "osdid",
+		}},
+		// /ceph/osd/{osdid} is only a directory index. Its metadata child fails until the new OSD has booted; the disk list
+		// knows the OSD as soon as its volume exists.
+		Read: &Endpoint{
+			Path: "/nodes/{node}/disks/list", CrossPhase: true, Params: []string{"node"},
+			ConstParams: map[string]string{"skipsmart": "1"},
+			Filter:      [][2]string{{"osdid", "osdid"}},
+		},
 		Delete:  &Endpoint{Path: "/nodes/{node}/ceph/osd/{osdid}"},
+		IDAttrs: []string{"node", "osdid"},
 		Attrs: []AttrRule{
 			{Name: "node", ForceNew: true},
 			{Name: "osdid", Required: BoolPtr(false), Optional: BoolPtr(true), Computed: BoolPtr(true)},
@@ -23,12 +34,28 @@ var Phase12 = []Type{
 		Type: "pve_ceph_pool", Kind: "resource", Phase: 12,
 		Summary: "Ceph pool (replicated or erasure-coded) manageable through the POST/PUT settings surface.",
 		Create:  &Endpoint{Path: "/nodes/{node}/ceph/pool"},
-		Read:    &Endpoint{Path: "/nodes/{node}/ceph/pool/{name}"},
-		Update:  &Endpoint{Path: "/nodes/{node}/ceph/pool/{name}"},
-		Delete:  &Endpoint{Path: "/nodes/{node}/ceph/pool/{name}"},
+		// /ceph/pool/{name} is only a directory index.
+		Read:   &Endpoint{Path: "/nodes/{node}/ceph/pool/{name}/status", Params: []string{"node", "name"}},
+		Update: &Endpoint{Path: "/nodes/{node}/ceph/pool/{name}"},
+		Delete: &Endpoint{Path: "/nodes/{node}/ceph/pool/{name}"},
 		Attrs: []AttrRule{
 			{Name: "node", ForceNew: true},
 			{Name: "name", ForceNew: true},
+			// Status fields that no request can set. pve_ceph_pool_status reports them.
+			{Name: "api_id", Skip: true},
+			{Name: "application_list", Skip: true},
+			{Name: "autoscale_status", Skip: true},
+			{Name: "fast_read", Skip: true},
+			{Name: "hashpspool", Skip: true},
+			{Name: "nodeep_scrub", Skip: true},
+			{Name: "nodelete", Skip: true},
+			{Name: "nopgchange", Skip: true},
+			{Name: "noscrub", Skip: true},
+			{Name: "nosizechange", Skip: true},
+			{Name: "pgp_num", Skip: true},
+			{Name: "statistics", Skip: true},
+			{Name: "use_gmt_hitset", Skip: true},
+			{Name: "write_fadvise_dontneed", Skip: true},
 		},
 	},
 	{

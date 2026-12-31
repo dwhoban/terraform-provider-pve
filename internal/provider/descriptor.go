@@ -218,6 +218,11 @@ type Op struct {
 	// qemu create without an explicit vmid).
 	IDFromUPID string `json:"idFromUPID,omitempty"`
 
+	// IDLookup resolves the IDFromUPID attribute through a list read, for
+	// tasks whose UPID names the source object instead of the new one (the
+	// OSD create task carries the disk, not the OSD id).
+	IDLookup *IDLookup `json:"idLookup,omitempty"`
+
 	// ResultAttr names a computed attribute that receives the raw string
 	// response of the operation (e.g. the one-time API token value
 	// returned by token create).
@@ -235,6 +240,17 @@ type Op struct {
 	// ResultField extracts an object-response field into ResultAttr (e.g.
 	// the regenerated token value from PUT /access/users/…/token/…).
 	ResultField string `json:"resultField,omitempty"`
+}
+
+// IDLookup finds a server-allocated id after the create task: in the list at
+// Path, the item whose MatchField equals MatchPrefix plus the UPID's id
+// component carries the new id in ValueField.
+type IDLookup struct {
+	Path        string            `json:"path"`
+	Params      map[string]string `json:"params,omitempty"` // fixed query parameters
+	MatchField  string            `json:"matchField"`
+	MatchPrefix string            `json:"matchPrefix,omitempty"`
+	ValueField  string            `json:"valueField"`
 }
 
 // FilterRule matches one response field against one attribute during a

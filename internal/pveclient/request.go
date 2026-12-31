@@ -32,7 +32,7 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, params url.
 
 // notFoundMessageRe matches the phrasings the PVE API uses inside HTTP 500
 // responses when the addressed object does not exist.
-var notFoundMessageRe = regexp.MustCompile(`(?i)\b(no such|not found|does not exist)\b`)
+var notFoundMessageRe = regexp.MustCompile(`(?i)\b(no such|not found|does not exist|unrecognized pool)\b`)
 
 // IsNotFound reports whether err represents an object that does not exist.
 // The PVE API signals missing objects inconsistently: sometimes HTTP 404,

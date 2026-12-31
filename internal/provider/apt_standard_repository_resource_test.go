@@ -241,3 +241,45 @@ func TestAptHandleMatch(t *testing.T) {
 		}
 	}
 }
+
+// Proxmox VE recognizes a repository by signing key and component, so with
+// only Tentacle configured it reports the Squid handle as enabled too.
+func TestAptStandardRepositoryOtherCephRelease(t *testing.T) {
+	const p = "/etc/apt/sources.list.d/ceph.sources"
+	setup := func(t *testing.T) (*aptStandardRepositoryResource, *aptFake) {
+		r, fake := aptTestResource(t)
+		fake.handles = append(fake.handles, fakeAptHandle{"ceph-tentacle-no-subscription", "Ceph Tentacle No-Subscription", "http://download.proxmox.com/debian/ceph-tentacle", "no-subscription"})
+		fake.files[p] = []fakeAptEntry{{"http://download.proxmox.com/debian/ceph-tentacle", "no-subscription", true}}
+		fake.fileOrder = append(fake.fileOrder, p)
+		fake.statusOverride["ceph-squid-no-subscription"] = true
+		return r, fake
+	}
+	t.Run("disable is a no-op", func(t *testing.T) {
+		r, fake := setup(t)
+		if _, _, ok, diags := r.reconcile(context.Background(), "pve1", "ceph-squid-no-subscription", false); diags.HasError() || !ok {
+			t.Fatalf("ok=%v diags=%v", ok, diags)
+		}
+		if len(fake.mutations) != 0 {
+			t.Errorf("mutations = %v, want none", fake.mutations)
+		}
+	})
+	t.Run("enable is refused", func(t *testing.T) {
+		r, fake := setup(t)
+		_, _, _, diags := r.reconcile(context.Background(), "pve1", "ceph-squid-no-subscription", true)
+		if !diags.HasError() || diags.Errors()[0].Summary() != "Another Ceph Release Configured" {
+			t.Fatalf("diags=%v", diags)
+		}
+		if len(fake.mutations) != 0 {
+			t.Errorf("mutations = %v, want none", fake.mutations)
+		}
+	})
+	t.Run("configured release is enabled", func(t *testing.T) {
+		r, fake := setup(t)
+		if _, _, ok, diags := r.reconcile(context.Background(), "pve1", "ceph-tentacle-no-subscription", true); diags.HasError() || !ok {
+			t.Fatalf("ok=%v diags=%v", ok, diags)
+		}
+		if len(fake.mutations) != 0 {
+			t.Errorf("mutations = %v, want none", fake.mutations)
+		}
+	})
+}

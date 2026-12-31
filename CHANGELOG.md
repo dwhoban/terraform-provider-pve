@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+
+- `pve_ceph_osd` now resolves the Ceph-assigned `osdid` after create from the node disk list (`GET /nodes/{node}/disks/list`), matching the disk named in the create task's UPID (`/dev/<dev>`); an id of `-1` is never accepted. Reads also use `/nodes/{node}/disks/list` filtered by `osdid`, because `/ceph/osd/{osdid}` is only a directory index, and the resource is identified by `node`/`osdid`.
+- `pve_ceph_pool` reads from `GET /nodes/{node}/ceph/pool/{name}/status`, because `/ceph/pool/{name}` is only a directory index; status-only fields that no request can set are skipped.
+- `pve_apt_standard_repository` tells the Ceph release repositories apart. When a node already has another Ceph release configured, a different release's handle reads as `enabled = false`, and enabling it fails with an error that names the configured release and points to `pveceph install --version <release>` or the `pve_ceph_install` action.
+- API errors saying `unrecognized pool` are treated as not-found, so a vanished Ceph pool reads as gone.
+
 ## 0.4.2
 
 - `pve_cluster` create now waits for the new cluster entry to appear in `GET /cluster/status` before recording state, instead of failing with `entry no longer present` while pmxcfs reconnects after the corosync restart. Reads also require `type=cluster` in addition to the cluster name, so a standalone node whose hostname equals the cluster name no longer reads as the cluster. Refresh and import still treat a missing entry as gone immediately; if the entry does not appear within the two-minute wait, the error explains how to adopt the cluster with `terraform import`.

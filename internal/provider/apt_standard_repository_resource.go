@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -154,6 +155,34 @@ func (r aptRepositoriesResponse) standard(handle string) (aptStandardRepo, bool)
 }
 
 func (s aptStandardRepo) enabled() bool { return s.Status != nil && bool(*s.Status) }
+
+// otherCephRelease returns the apt entry of another Ceph release that Proxmox
+// VE takes for handle, or "". It recognizes a repository by its signing key
+// and component, which all Ceph releases share, so one configured release
+// makes the handles of the same channel of every release report its status.
+func (r aptRepositoriesResponse) otherCephRelease(handle string) string {
+	uris, components, ok := aptHandleMatch(handle)
+	if !ok || !strings.HasPrefix(handle, "ceph-") {
+		return ""
+	}
+	other := ""
+	for _, f := range r.Files {
+		for _, e := range f.Repositories {
+			if aptEntryMatches(e, uris, components) {
+				return "" // handle itself is configured
+			}
+			for _, s := range r.StandardRepos {
+				if s.Handle == handle || !strings.HasPrefix(s.Handle, "ceph-") {
+					continue
+				}
+				if u, c, ok := aptHandleMatch(s.Handle); ok && slices.Equal(c, components) && aptEntryMatches(e, u, c) {
+					other = s.Handle
+				}
+			}
+		}
+	}
+	return other
+}
 
 func aptBase(channel string) string {
 	if channel == "enterprise" {
@@ -312,8 +341,14 @@ func (r *aptStandardRepositoryResource) reconcile(ctx context.Context, node, han
 		}
 		return "", offered, false, nil
 	}
-	enabledNow := std.enabled()
+	other := resp.otherCephRelease(handle)
+	enabledNow := std.enabled() && other == ""
 	changed := false
+
+	if want && other != "" {
+		diags.AddError("Another Ceph Release Configured", fmt.Sprintf("Node %s has %q configured, and Proxmox VE cannot add %q next to it. Switch releases with `pveceph install --version <release>` on the node, or with the pve_ceph_install action.", node, other, handle))
+		return
+	}
 
 	if want && !enabledNow {
 		if _, err := r.client.DoRequest(ctx, "PUT", p, url.Values{"handle": {handle}}); err != nil {
@@ -436,7 +471,7 @@ func (r *aptStandardRepositoryResource) Read(ctx context.Context, req resource.R
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	m.Enabled = types.BoolValue(std.enabled())
+	m.Enabled = types.BoolValue(std.enabled() && apt.otherCephRelease(handle) == "")
 	m.Name = types.StringValue(std.Name)
 	m.ID = types.StringValue(node + "/" + handle)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)

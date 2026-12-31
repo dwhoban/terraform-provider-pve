@@ -53,7 +53,10 @@ func (r *genericResource) apply(ctx context.Context, v applyVerb, values, state 
 			opError(&diags, v.gerund, d, v.ident(d, values), err)
 			return diags
 		}
-		r.fillAllocatedID(payload, waited, values)
+		if err := r.fillAllocatedID(ctx, payload, waited, values); err != nil {
+			opError(&diags, v.gerund, d, v.ident(d, values), err)
+			return diags
+		}
 		if s, ok := payloadString(payload); ok && d.Create != nil && d.Create.ResultAttr != "" {
 			if a, found := d.Attr(d.Create.ResultAttr); found {
 				values[a.Name] = types.StringValue(s)

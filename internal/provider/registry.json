@@ -4268,7 +4268,7 @@
       "name": "pve_ceph_osd",
       "kind": "resource",
       "phase": 12,
-      "summary": "One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned from the creation task.",
+      "summary": "One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned by Ceph.",
       "idAttrs": [
         "node",
         "osdid"
@@ -4288,15 +4288,32 @@
           "wal_dev_size"
         ],
         "waitTask": true,
-        "idFromUPID": "osdid"
+        "idFromUPID": "osdid",
+        "idLookup": {
+          "path": "/nodes/{node}/disks/list",
+          "params": {
+            "skipsmart": "1"
+          },
+          "matchField": "devpath",
+          "matchPrefix": "/dev/",
+          "valueField": "osdid"
+        }
       },
       "read": {
         "method": "GET",
-        "path": "/nodes/{node}/ceph/osd/{osdid}",
+        "path": "/nodes/{node}/disks/list",
         "params": [
-          "node",
-          "osdid"
-        ]
+          "node"
+        ],
+        "filter": [
+          {
+            "field": "osdid",
+            "attr": "osdid"
+          }
+        ],
+        "constParams": {
+          "skipsmart": "1"
+        }
       },
       "delete": {
         "method": "DELETE",
@@ -4806,7 +4823,7 @@
       },
       "read": {
         "method": "GET",
-        "path": "/nodes/{node}/ceph/pool/{name}",
+        "path": "/nodes/{node}/ceph/pool/{name}/status",
         "params": [
           "name",
           "node"

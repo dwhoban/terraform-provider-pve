@@ -320,29 +320,35 @@ func (r *genericResource) ImportState(ctx context.Context, req resource.ImportSt
 // fillAllocatedID fills the first null ID attribute from the create
 // response: the UPID id component when the server allocated it (e.g. qemu
 // vmid), or a plain string response carrying the new identifier.
-func (r *genericResource) fillAllocatedID(payload json.RawMessage, waited bool, values map[string]attr.Value) {
+func (r *genericResource) fillAllocatedID(ctx context.Context, payload json.RawMessage, waited bool, values map[string]attr.Value) error {
 	s, ok := payloadString(payload)
 	if !ok {
-		return
+		return nil
 	}
 	if strings.HasPrefix(s, "UPID:") {
 		if !waited || r.desc.Create == nil || r.desc.Create.IDFromUPID == "" {
-			return
+			return nil
 		}
 		id := upidID(s)
 		if id == "" {
-			return
+			return nil
 		}
 		if a, found := r.desc.Attr(r.desc.Create.IDFromUPID); found {
 			// Only fill server-allocated ids: never overwrite a concrete
 			// value (a clone UPID carries the SOURCE id, not the new one).
 			if cur := values[a.Name]; cur == nil || !usable(cur) {
-				if v, err := decodeAttr(a, id); err == nil {
+				if l := r.desc.Create.IDLookup; l != nil {
+					v, err := r.lookupAllocatedID(ctx, l, a, id, values)
+					if err != nil {
+						return err
+					}
+					values[a.Name] = v
+				} else if v, err := decodeAttr(a, id); err == nil {
 					values[a.Name] = v
 				}
 			}
 		}
-		return
+		return nil
 	}
 	for _, name := range r.desc.IDAttrs {
 		if v := values[name]; v == nil || !usable(v) {
@@ -351,9 +357,50 @@ func (r *genericResource) fillAllocatedID(payload json.RawMessage, waited bool, 
 					values[name] = cv
 				}
 			}
-			return
+			return nil
 		}
 	}
+	return nil
+}
+
+// lookupAllocatedID reads the new object's id from the list l describes;
+// upidID is the id component of the create task.
+func (r *genericResource) lookupAllocatedID(ctx context.Context, l *IDLookup, a Attr, upidID string, values map[string]attr.Value) (attr.Value, error) {
+	path, err := resolvePath(r.desc, &Op{Path: l.Path}, values, nil)
+	if err != nil {
+		return nil, err
+	}
+	params := url.Values{}
+	for k, v := range l.Params {
+		params.Set(k, v)
+	}
+	want := l.MatchPrefix + upidID
+	created := fmt.Sprintf("Proxmox VE created the object, but its %s could not be read; find it on the node and adopt the object with `terraform import`", a.Name)
+	raw, err := r.client.DoRequest(ctx, "GET", path, params)
+	if err != nil {
+		return nil, fmt.Errorf("%s: GET %s: %w", created, path, err)
+	}
+	list, err := decodeJSON(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%s: GET %s: decoding response: %w", created, path, err)
+	}
+	items, _ := list.([]any)
+	for _, i := range items {
+		item, _ := i.(map[string]any)
+		if got, ok := item[l.MatchField].(string); !ok || got != want {
+			continue
+		}
+		v, err := decodeAttr(a, item[l.ValueField])
+		if err != nil {
+			return nil, fmt.Errorf("%s: GET %s: %w", created, path, err)
+		}
+		// PVE reports -1 for "no such id".
+		if n, ok := v.(types.Int64); ok && n.ValueInt64() < 0 {
+			break
+		}
+		return v, nil
+	}
+	return nil, fmt.Errorf("%s: GET %s lists no %s for %s %q", created, path, l.ValueField, l.MatchField, want)
 }
 
 // fillIDAttrs reconstructs null path/id attributes from the resource id

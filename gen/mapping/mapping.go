@@ -127,15 +127,25 @@ type Endpoint struct {
 	Apply   *Endpoint
 	ApplyIf string // bool attribute gating Apply (required with Apply)
 
-	IDFromUPID  string // create: attribute filled from the UPID id component
-	ResultAttr  string // create: computed attribute receiving the raw string response
-	ResultField string // update: object-response field extracted into ResultAttr
+	IDFromUPID  string    // create: attribute filled from the UPID id component
+	IDLookup    *IDLookup // create: resolves IDFromUPID through a list (provider.IDLookup)
+	ResultAttr  string    // create: computed attribute receiving the raw string response
+	ResultField string    // update: object-response field extracted into ResultAttr
 
 	// ConstParams are fixed request parameters sent on every call.
 	ConstParams map[string]string
 
 	// CrossPhase acknowledges the family belongs to another phase (audited).
 	CrossPhase bool
+}
+
+// IDLookup mirrors provider.IDLookup.
+type IDLookup struct {
+	Path        string
+	Params      map[string]string
+	MatchField  string
+	MatchPrefix string
+	ValueField  string
 }
 
 // Clone enables clone-at-create.

@@ -3,12 +3,12 @@
 page_title: "pve_ceph_osd Resource - pve"
 subcategory: ""
 description: |-
-  One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned from the creation task.
+  One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned by Ceph.
 ---
 
 # pve_ceph_osd (Resource)
 
-One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned from the creation task.
+One Ceph OSD created on a disk (optionally encrypted, with dedicated db/wal devices); osdid is assigned by Ceph.
 
 ## Example Usage
 
