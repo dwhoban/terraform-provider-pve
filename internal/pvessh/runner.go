@@ -135,12 +135,13 @@ func Quote(arg string) string {
 }
 
 // CommandLine renders argv as the exact remote command line. Non-root users
-// run through `sudo -n` (never prompting), so sudoers rules must match the
-// quoted line.
+// run through `LC_ALL=C sudo -n` (never prompting); the C locale keeps sudo's
+// stderr in English, matching the refusal messages in sudoRefused, so sudoers
+// rules must match the quoted line after it.
 func (r *Runner) CommandLine(argv []string) string {
-	parts := make([]string, 0, len(argv)+2)
+	parts := make([]string, 0, len(argv)+3)
 	if r.cfg.Username != "root" {
-		parts = append(parts, "sudo", "-n")
+		parts = append(parts, "LC_ALL=C", "sudo", "-n")
 	}
 	for _, a := range argv {
 		parts = append(parts, Quote(a))
@@ -148,10 +149,64 @@ func (r *Runner) CommandLine(argv []string) string {
 	return strings.Join(parts, " ")
 }
 
+// SudoRefusedError is the error Run returns when `sudo -n` itself denies the
+// command to a non-root user: no passwordless sudoers rule matches it, so
+// the operator has to grant exactly Argv on the node.
+type SudoRefusedError struct {
+	Node string
+	User string
+	Argv []string
+	Err  error
+}
+
+func (e *SudoRefusedError) Error() string {
+	quoted := make([]string, len(e.Argv))
+	for i, a := range e.Argv {
+		quoted[i] = Quote(a)
+	}
+	return fmt.Sprintf("%s: no passwordless sudoers rule lets user %s run %s", e.Err, e.User, strings.Join(quoted, " "))
+}
+
+func (e *SudoRefusedError) Unwrap() error { return e.Err }
+
+// sudoRefused reports whether stderr carries sudo's own refusal of a command
+// started with `sudo -n`, in the forms plugins/sudoers/logging.c prints: a
+// password is required (also what an unmatched rule looks like under -n), or
+// a denial naming the invoking user. All exit 1, a status the command could
+// have chosen itself, so the message is what identifies them.
+func sudoRefused(stderr, user string) bool {
+	for _, line := range strings.Split(stderr, "\n") {
+		switch {
+		case strings.HasPrefix(line, "sudo: a password is required"),
+			strings.HasPrefix(line, "Sorry, user "+user+" is not allowed to execute '"),
+			strings.HasPrefix(line, "Sorry, user "+user+" may not run sudo on "),
+			strings.HasPrefix(line, user+" is not in the sudoers file."),
+			strings.HasPrefix(line, user+" is not allowed to run sudo on "):
+			return true
+		}
+	}
+	return false
+}
+
+// exitStatus returns the remote exit status err carries, or -1 when it
+// carries none (a dropped connection or a timeout).
+func exitStatus(err error) int {
+	var exitErr *ssh.ExitError
+	if errors.As(err, &exitErr) {
+		return exitErr.ExitStatus()
+	}
+	return -1
+}
+
 // Run executes argv on node and returns its output. A non-zero exit status
-// is an error that carries the trimmed stderr.
+// is an error that carries the trimmed stderr; when `sudo -n` refuses the
+// command the error is a *SudoRefusedError.
 func (r *Runner) Run(ctx context.Context, node string, argv []string, stdin string) (pveclient.ShellOutput, error) {
-	return r.run(ctx, node, r.CommandLine(argv), stdin)
+	out, err := r.run(ctx, node, r.CommandLine(argv), stdin)
+	if r.cfg.Username != "root" && exitStatus(err) == 1 && sudoRefused(out.Stderr, r.cfg.Username) {
+		return out, &SudoRefusedError{Node: node, User: r.cfg.Username, Argv: argv, Err: err}
+	}
+	return out, err
 }
 
 func (r *Runner) run(ctx context.Context, node, cmdline, stdin string) (pveclient.ShellOutput, error) {

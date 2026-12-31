@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- The `pve_ceph_install` action now runs `/usr/bin/pveceph install` instead of `/usr/sbin/pveceph install`. `pveceph` is shipped by `pve-manager` in `/usr/bin`, so the old path failed with status 127 (`/usr/sbin/pveceph: No such file or directory`). The SSH guide's sudoers rule uses the new path. When `sudo -n` refuses the command for a non-root SSH user — for example because a copied rule still names `/usr/sbin/pveceph` — the action fails with an error that quotes the exact rule to grant, so sudo on `pveceph` is never widened.
+
 ## 0.4.3
 
 - `pve_ceph_osd` now resolves the Ceph-assigned `osdid` after create from the node disk list (`GET /nodes/{node}/disks/list`), matching the disk named in the create task's UPID (`/dev/<dev>`); an id of `-1` is never accepted. Reads also use `/nodes/{node}/disks/list` filtered by `osdid`, because `/ceph/osd/{osdid}` is only a directory index, and the resource is identified by `node`/`osdid`.

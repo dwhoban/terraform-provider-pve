@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/dwhoban/terraform-provider-pve/internal/pveclient"
+	"github.com/dwhoban/terraform-provider-pve/internal/pvessh"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/action/schema"
@@ -20,7 +21,7 @@ import (
 )
 
 // pvecephBinary is the absolute path granted in sudoers.
-const pvecephBinary = "/usr/sbin/pveceph"
+const pvecephBinary = "/usr/bin/pveceph"
 
 var (
 	nodeNameRe    = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$`)
@@ -57,7 +58,7 @@ func (a *cephInstallAction) Metadata(_ context.Context, _ action.MetadataRequest
 
 func (a *cephInstallAction) Schema(_ context.Context, _ action.SchemaRequest, resp *action.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Install the Ceph packages on a node (`pveceph install`). **Requires the provider's `ssh` block**: the Proxmox VE API has no install endpoint, so this action runs `/usr/sbin/pveceph install` on the node over SSH (as `root`, or through `sudo -n` — see the provider guide for the exact sudoers rule). It is idempotent: if Ceph is already installed it does nothing unless `force` is set. Run it before `pve_ceph_init`.",
+		MarkdownDescription: "Install the Ceph packages on a node (`pveceph install`). **Requires the provider's `ssh` block**: the Proxmox VE API has no install endpoint, so this action runs `/usr/bin/pveceph install` on the node over SSH (as `root`, or through `sudo -n` — see the provider guide for the exact sudoers rule). It is idempotent: if Ceph is already installed it does nothing unless `force` is set. Run it before `pve_ceph_init`.",
 		Attributes: map[string]schema.Attribute{
 			"node": schema.StringAttribute{
 				Required:            true,
@@ -138,6 +139,13 @@ func cephInstallArgv(m cephInstallModel) []string {
 	return argv
 }
 
+// sudoersRule is the line the SSH guide tells a non-root SSH user to grant:
+// exactly the install command, which sudo matches as a regular expression
+// against the arguments. Keep it identical to templates/guides/ssh.md.tmpl.
+func sudoersRule(user string) string {
+	return user + " ALL=(root) NOPASSWD: " + pvecephBinary + " ^install --repository (enterprise|no-subscription|test)( --version [a-z0-9][a-z0-9.-]*)?( --allow-experimental)?$"
+}
+
 func (a *cephInstallAction) Invoke(ctx context.Context, req action.InvokeRequest, resp *action.InvokeResponse) {
 	var m cephInstallModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &m)...)
@@ -187,7 +195,12 @@ func (a *cephInstallAction) Invoke(ctx context.Context, req action.InvokeRequest
 	// "y" answers pveceph's confirmation prompt when it asks one.
 	out, err := shell.Run(runCtx, node, argv, "y\n")
 	if err != nil {
-		resp.Diagnostics.AddError("Error Installing Ceph", fmt.Sprintf("pveceph install on node %s failed: %s", node, err))
+		detail := fmt.Sprintf("pveceph install on node %s failed: %s", node, err)
+		var refused *pvessh.SudoRefusedError
+		if errors.As(err, &refused) {
+			detail += fmt.Sprintf("\n\nGrant the SSH user exactly this command in the node's sudoers (edit with visudo -f /etc/sudoers.d/terraform), as the SSH guide does:\n\n%s\n\nA rule copied from an earlier version of the guide names `/usr/sbin/pveceph`, which no longer matches; replace the path instead of granting sudo on pveceph wholesale.", sudoersRule(refused.User))
+		}
+		resp.Diagnostics.AddError("Error Installing Ceph", detail)
 		return
 	}
 	progress(fmt.Sprintf("pveceph install finished on %s: %s", node, truncate(lastLine(out.Stdout), 200)))

@@ -3,12 +3,12 @@
 page_title: "pve_ceph_install Action - pve"
 subcategory: ""
 description: |-
-  Install the Ceph packages on a node (pveceph install). Requires the provider's ssh block: the Proxmox VE API has no install endpoint, so this action runs /usr/sbin/pveceph install on the node over SSH (as root, or through sudo -n — see the provider guide for the exact sudoers rule). It is idempotent: if Ceph is already installed it does nothing unless force is set. Run it before pve_ceph_init.
+  Install the Ceph packages on a node (pveceph install). Requires the provider's ssh block: the Proxmox VE API has no install endpoint, so this action runs /usr/bin/pveceph install on the node over SSH (as root, or through sudo -n — see the provider guide for the exact sudoers rule). It is idempotent: if Ceph is already installed it does nothing unless force is set. Run it before pve_ceph_init.
 ---
 
 # pve_ceph_install (Action)
 
-Install the Ceph packages on a node (`pveceph install`). **Requires the provider's `ssh` block**: the Proxmox VE API has no install endpoint, so this action runs `/usr/sbin/pveceph install` on the node over SSH (as `root`, or through `sudo -n` — see the provider guide for the exact sudoers rule). It is idempotent: if Ceph is already installed it does nothing unless `force` is set. Run it before `pve_ceph_init`.
+Install the Ceph packages on a node (`pveceph install`). **Requires the provider's `ssh` block**: the Proxmox VE API has no install endpoint, so this action runs `/usr/bin/pveceph install` on the node over SSH (as `root`, or through `sudo -n` — see the provider guide for the exact sudoers rule). It is idempotent: if Ceph is already installed it does nothing unless `force` is set. Run it before `pve_ceph_init`.
 
 ## Example Usage
 

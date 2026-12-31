@@ -13,7 +13,7 @@ SSH is used only for:
 
 | Feature | Why SSH is needed |
 |---|---|
-| `pve_ceph_install` action | The API has no endpoint that installs packages; the action runs `/usr/sbin/pveceph install` on the node. |
+| `pve_ceph_install` action | The API has no endpoint that installs packages; the action runs `/usr/bin/pveceph install` on the node. |
 | `pve_cluster_qdevice` resource | The API cannot configure a QDevice; the resource runs `/usr/bin/pvecm qdevice setup` and `/usr/bin/pvecm qdevice remove` on a cluster member. |
 | `ssh.root_ticket = true` | Proxmox VE restricts some API calls (container bind mounts, privileged-container feature flags, `arch`, PCI/USB passthrough without a mapping, …) to a logged-in `root@pam`. With this opt-in the provider mints a short-lived `root@pam` ticket on the node over SSH, so an API token can still perform them. |
 
@@ -55,7 +55,7 @@ If `ssh.username` is not `root`, commands run through `sudo -n` and the user nee
 
 ```text
 # /etc/sudoers.d/terraform  (edit with: visudo -f /etc/sudoers.d/terraform)
-terraform ALL=(root) NOPASSWD: /usr/sbin/pveceph ^install --repository (enterprise|no-subscription|test)( --version [a-z0-9][a-z0-9.-]*)?( --allow-experimental)?$
+terraform ALL=(root) NOPASSWD: /usr/bin/pveceph ^install --repository (enterprise|no-subscription|test)( --version [a-z0-9][a-z0-9.-]*)?( --allow-experimental)?$
 terraform ALL=(root) NOPASSWD: /usr/bin/pvecm ^qdevice (setup [0-9A-Fa-f.:]+( --force)?( --network [0-9A-Fa-f.:]+/[0-9]{1,3})?|remove)$
 ```
 

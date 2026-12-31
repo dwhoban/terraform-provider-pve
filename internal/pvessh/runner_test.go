@@ -7,9 +7,11 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -135,14 +137,14 @@ func TestRunQuotesArgvAndPrefixesSudoForNonRoot(t *testing.T) {
 	}
 	defer r.Close()
 
-	out, err := r.Run(context.Background(), "pve01", []string{"/usr/sbin/pveceph", "install", "--version", "it's; rm -rf /"}, "y\n")
+	out, err := r.Run(context.Background(), "pve01", []string{"/usr/bin/pveceph", "install", "--version", "it's; rm -rf /"}, "y\n")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if out.Stdout != "ok\n" {
 		t.Fatalf("stdout = %q", out.Stdout)
 	}
-	want := `sudo -n '/usr/sbin/pveceph' 'install' '--version' 'it'\''s; rm -rf /'`
+	want := `LC_ALL=C sudo -n '/usr/bin/pveceph' 'install' '--version' 'it'\''s; rm -rf /'`
 	if got := node.commands[0]; got != want {
 		t.Fatalf("remote command\n got: %s\nwant: %s", got, want)
 	}
@@ -159,12 +161,68 @@ func TestRunRootSkipsSudoAndReportsFailureWithStderr(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer r.Close()
-	_, err = r.Run(context.Background(), "pve01", []string{"/usr/sbin/pveceph", "install"}, "")
+	_, err = r.Run(context.Background(), "pve01", []string{"/usr/bin/pveceph", "install"}, "")
 	if err == nil || !strings.Contains(err.Error(), "unable to locate package") {
 		t.Fatalf("want stderr in error, got %v", err)
 	}
-	if strings.HasPrefix(node.commands[0], "sudo") {
-		t.Fatalf("root must not use sudo: %s", node.commands[0])
+	if want := `'/usr/bin/pveceph' 'install'`; node.commands[0] != want {
+		t.Fatalf("root command\n got: %s\nwant: %s", node.commands[0], want)
+	}
+}
+
+func TestRunReportsSudoRefusalWithUserAndCommand(t *testing.T) {
+	// runAs runs one command as user on a node that answers reply with status.
+	runAs := func(user, reply string, status uint32) error {
+		node := startFakeNode(t, user)
+		node.reply = func(string) (string, uint32) { return reply, status }
+		r, err := New(node.config(user))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(r.Close)
+		_, err = r.Run(context.Background(), "pve01", []string{"/usr/bin/pveceph", "install"}, "")
+		return err
+	}
+	// What plugins/sudoers/logging.c prints for `sudo -n`; only the first
+	// carries a "sudo:" prefix, and all exit 1.
+	const warning = "sudo: unable to resolve host pve01: Name or service not known\n"
+	refusals := []string{
+		"sudo: a password is required",
+		"Sorry, user terraform is not allowed to execute '/usr/bin/pveceph install --repository no-subscription' as root on pve01.\nThis incident has been reported to the administrator.",
+		"terraform is not in the sudoers file.",
+		"terraform is not allowed to run sudo on pve01.",
+		"Sorry, user terraform may not run sudo on pve01.",
+	}
+	for _, refusal := range refusals {
+		err := runAs("terraform", warning+refusal+"\n", 1)
+		var refused *SudoRefusedError
+		if !errors.As(err, &refused) {
+			t.Fatalf("%q: want *SudoRefusedError, got %v", refusal, err)
+		}
+		if refused.Node != "pve01" || refused.User != "terraform" || !reflect.DeepEqual(refused.Argv, []string{"/usr/bin/pveceph", "install"}) {
+			t.Fatalf("%+v", refused)
+		}
+		if want := "no passwordless sudoers rule lets user terraform run '/usr/bin/pveceph' 'install'"; !strings.Contains(err.Error(), want) {
+			t.Fatalf("error lacks %q: %v", want, err)
+		}
+	}
+
+	// A command that fails with its own status after mentioning sudo is not
+	// a refusal: sudo always exits 1.
+	var refused *SudoRefusedError
+	if err := runAs("terraform", "E: unable to locate package\nsudo: a password is required\n", 100); errors.As(err, &refused) {
+		t.Fatalf("exit 100 is not a sudo refusal: %v", err)
+	}
+
+	// An ordinary command failure at sudo's own exit status is not a refusal
+	// either: stderr carries the command's error, not a sudo denial.
+	if err := runAs("terraform", "E: unable to locate package\n", 1); exitStatus(err) != 1 || errors.As(err, &refused) || !strings.Contains(err.Error(), "E: unable to locate package") {
+		t.Fatalf("ordinary exit 1 must keep stderr without a sudo refusal: %v", err)
+	}
+
+	// Root never runs through sudo, so the same stderr is the command's own.
+	if err := runAs("root", "sudo: a password is required\n", 1); errors.As(err, &refused) {
+		t.Fatalf("root must not report a sudo refusal: %v", err)
 	}
 }
 

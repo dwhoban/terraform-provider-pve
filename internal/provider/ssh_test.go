@@ -6,18 +6,24 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"sync/atomic"
 	"testing"
 
 	"github.com/dwhoban/terraform-provider-pve/internal/pveclient"
+	"github.com/dwhoban/terraform-provider-pve/internal/pvessh"
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-func cephProbeClient(t *testing.T, status int, body string) *pveclient.Client {
+func cephProbeClient(t *testing.T, status int, body string, shell pveclient.Shell) *pveclient.Client {
 	t.Helper()
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(status)
@@ -27,6 +33,7 @@ func cephProbeClient(t *testing.T, status int, body string) *pveclient.Client {
 	c, err := pveclient.NewClient(pveclient.Config{
 		URL: srv.URL, Insecure: true, RetryMax: 0,
 		Credentials: pveclient.Credentials{APIToken: "root@pam!t=s"},
+		Shell:       shell,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -49,22 +56,67 @@ func TestCephInstalledProbe(t *testing.T) {
 		{"forbidden says nothing about packages", 403, `{"message":"Permission check failed"}`, false, true},
 	}
 	for _, tc := range cases {
-		got, err := cephInstalled(ctx, cephProbeClient(t, tc.status, tc.body), "pve01")
+		got, err := cephInstalled(ctx, cephProbeClient(t, tc.status, tc.body, nil), "pve01")
 		if (err != nil) != tc.wantErr || got != tc.want {
 			t.Errorf("%s: got (%v, %v), want (%v, err=%v)", tc.name, got, err, tc.want, tc.wantErr)
 		}
 	}
 }
 
+// sudoRefusingShell stands in for a non-root SSH user whose sudoers rule
+// does not match the install command.
+type sudoRefusingShell struct{}
+
+func (sudoRefusingShell) Run(_ context.Context, node string, argv []string, _ string) (pveclient.ShellOutput, error) {
+	return pveclient.ShellOutput{}, &pvessh.SudoRefusedError{
+		Node: node, User: "terraform", Argv: argv,
+		Err: errors.New(`ssh pve01: Exit error "exit status 1": sudo: a password is required`),
+	}
+}
+
+func TestCephInstallSudoRefusedNamesSudoersRule(t *testing.T) {
+	c := cephProbeClient(t, 500, `{"message":"binary not installed: /usr/bin/ceph-mon"}`, sudoRefusingShell{})
+	a := &cephInstallAction{client: c}
+	var schemaResp action.SchemaResponse
+	a.Schema(context.Background(), action.SchemaRequest{}, &schemaResp)
+	ctx := context.Background()
+	obj, ok := schemaResp.Schema.Type().(types.ObjectType)
+	if !ok {
+		t.Fatalf("schema type is %T", schemaResp.Schema.Type())
+	}
+	config := tftypes.NewValue(obj.TerraformType(ctx), map[string]tftypes.Value{
+		"node":               tftypes.NewValue(tftypes.String, "pve01"),
+		"repository":         tftypes.NewValue(tftypes.String, nil),
+		"version":            tftypes.NewValue(tftypes.String, nil),
+		"allow_experimental": tftypes.NewValue(tftypes.Bool, false),
+		"force":              tftypes.NewValue(tftypes.Bool, false),
+	})
+	var resp action.InvokeResponse
+	a.Invoke(ctx, action.InvokeRequest{Config: tfsdk.Config{Raw: config, Schema: schemaResp.Schema}}, &resp)
+	if len(resp.Diagnostics) != 1 || !resp.Diagnostics.HasError() {
+		t.Fatalf("diagnostics: %v", resp.Diagnostics)
+	}
+	detail := resp.Diagnostics[0].Detail()
+	for _, want := range []string{
+		"terraform ALL=(root) NOPASSWD: /usr/bin/pveceph ^install --repository (enterprise|no-subscription|test)( --version [a-z0-9][a-z0-9.-]*)?( --allow-experimental)?$",
+		"/usr/sbin/pveceph",
+		"no passwordless sudoers rule lets user terraform run '/usr/bin/pveceph' 'install' '--repository' 'no-subscription'",
+	} {
+		if !strings.Contains(detail, want) {
+			t.Errorf("detail lacks %q:\n%s", want, detail)
+		}
+	}
+}
+
 func TestCephInstallArgv(t *testing.T) {
 	got := cephInstallArgv(cephInstallModel{Repository: types.StringNull(), Version: types.StringNull()})
-	if want := []string{"/usr/sbin/pveceph", "install", "--repository", "no-subscription"}; !reflect.DeepEqual(got, want) {
+	if want := []string{"/usr/bin/pveceph", "install", "--repository", "no-subscription"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("defaults: %v", got)
 	}
 	got = cephInstallArgv(cephInstallModel{
 		Repository: types.StringValue("test"), Version: types.StringValue("squid"), AllowExperimental: types.BoolValue(true),
 	})
-	want := []string{"/usr/sbin/pveceph", "install", "--repository", "test", "--version", "squid", "--allow-experimental"}
+	want := []string{"/usr/bin/pveceph", "install", "--repository", "test", "--version", "squid", "--allow-experimental"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("full: %v", got)
 	}
